@@ -60,6 +60,7 @@
       const pal = nomeTxt.split(/\s+/).filter(w => /^[A-ZÀ-Ú][a-zà-ú]{1,}\.?$/.test(w) || /^(de|da|do|dos|das)$/i.test(w));
       const ini = pal.filter(w => !/^(de|da|do|dos|das)$/i.test(w)).map(w => w[0].toUpperCase()).join('');
       if (ini.length >= 2) o.iniciais = ini.slice(0, 5);
+      const nm = pal.join(' ').replace(/^(de|da|do|dos|das)\s+/i, '').trim(); if (ini.length >= 2) o.nome = nm;
       // médico = palavras logo após o atendimento até o primeiro horário
       const med = []; for (const w of depois) { const t = w.t.replace(/[.…]+$/, ''); if (/^(de|da|do|dos|das)$/i.test(t) && med.length) { med.push(t.toLowerCase()); continue } if (!/^[A-ZÀ-Ú][A-Za-zÀ-ú]{1,}$/.test(t)) break; med.push(t); if (med.length >= 6) break }
       while (med.length && /^(de|da|do|dos|das)$/.test(med[med.length - 1])) med.pop();
