@@ -2836,8 +2836,6 @@ async function addFotos(files){
   let nv=0,at=0,err='';
   for(const f of files){if(!f.type.startsWith('image/'))continue;
     let img;try{img=await shrink(f)}catch(e){err='Imagem inválida';continue}
-    const id=newId();
-    cloud('psa_foto_salvar',{p_id:id,p_plantao:meta.id,p_img:img,p_criado:Date.now()}).then(()=>{fotos.unshift({id,img,criado:Date.now()});renderFotos()}).catch(()=>{});
     setLendo(true);
     try{const r=importArr(await lerPrint(img));nv+=r.novos;at+=r.atual}catch(e){err=e.message}
   }
