@@ -12,12 +12,15 @@
 
   function parseLinhas(lines) {
     // posição das colunas pelo cabeçalho (se aparecer)
-    let xReal = null, xPend = null, xMed = null;
+    let xReal = null, xPend = null, xMed = null, xPac = null, xMot = null, xTem = null;
     for (const l of lines) for (const w of l.words || []) {
       const t = sem(w.t);
       if (/^realiza/.test(t)) xReal = w.x0;
       if (/^pendent/.test(t)) xPend = w.x0;
       if (/^medic[oa]$/.test(t) && xMed == null) xMed = w.x0;
+      if (/^paciente/.test(t)) xPac = w.x0;
+      if (/^motivo/.test(t)) xMot = w.x0;
+      if (/^tempo/.test(t)) xTem = w.x0;
     }
     const rows = [];
     for (const l of lines) {
@@ -32,6 +35,9 @@
     // descarta atendimentos com prefixo diferente da maioria (erro de leitura)
     const pref = {}; rows.filter(r => r.atend).forEach(r => pref[r.atend.slice(0, 2)] = (pref[r.atend.slice(0, 2)] || 0) + 1);
     const top = Object.keys(pref).sort((a, b) => pref[b] - pref[a])[0];
+    // largura da coluna Senha, pelas senhas lidas com número (ex.: P4033)
+    const sx = rows.map(r => r.ws[0]).filter(w => w && w.x1 != null && /^[A-Z][A-Z0-9]{0,2}\d{2,3}$/.test(w.t)).map(w => w.x1);
+    const senhaX1 = sx.length >= 2 ? Math.max(...sx) + 10 : null;
     return rows.filter(r => rows.length < 3 || !r.atend || r.atend.slice(0, 2) === top).map(r => {
       const antes = r.ws.slice(0, r.ia), depois = r.ws.slice(r.ia + 1).concat(r.extra);
       const txtA = antes.map(w => w.t).join(' ');
@@ -47,20 +53,30 @@
         id = t.match(/^(\d{1,3})\s?a/i) || t.match(/^(\d{1,2})[28]\s?\d{1,2}\s?[mMd]/) || t.match(/^(\d{1,2})[a2]\b/); }
       if (!id) id = txtA.match(/\b(\d{1,3})\s?a\s?\d{0,2}\s?m/i) || txtA.match(/\b(\d{1,3})a\b/i);
       if (id && +id[1] < 120) o.idade = String(+id[1]);
-      // motivo + nome (nome = palavras com letras entre a senha e o motivo)
-      // índice da palavra onde começa o motivo (comparando sem espaços/acentos)
-      const iniTok = 1; let posM = -1, mot = '';
-      for (let i = iniTok; i < antes.length && posM < 0; i++) {
-        const resto = sem(antes.slice(i, i + 4).map(w => w.t).join('')).replace(/[^a-z]/g, '');
-        for (const m of MOTIVOS) { const k = sem(m).replace(/[^a-z]/g, ''); if (resto.startsWith(k) && k.length > sem(mot).replace(/[^a-z]/g, '').length) { mot = m; posM = i } }
+      // motivo + nome (nome = palavras entre a senha e o motivo)
+      const cmp = t => sem(t).replace(/[^a-z]/g, '');
+      const ehSenha = w => w && /\d/.test(w.t) && /^[A-Za-z0-9|\]\[]{3,6}$/.test(w.t);
+      // com cabeçalho: usa a posição das colunas Paciente / Motivo / Tempo
+      const temCol = xPac != null && xMot != null && antes.every(w => w.x0 != null);
+      let iniTok = temCol ? Math.max(0, antes.findIndex(w => w.x0 >= xPac - 25)) : ehSenha(antes[0]) ? 1 : 0;
+      if (!temCol && senhaX1 != null) { let k = 0; while (k < antes.length && antes[k].x1 != null && antes[k].x1 <= senhaX1) k++; iniTok = Math.max(iniTok, k) }
+      let posM = -1, mot = '';
+      // motivo: precisa bater com palavras inteiras (evita "Doralice" virar "Dor")
+      for (let i = iniTok + 1; i < antes.length && posM < 0; i++) {
+        for (const m of MOTIVOS) { const k = cmp(m); let acc = '';
+          for (let j = i; j < Math.min(antes.length, i + 4); j++) { acc += cmp(antes[j].t.replace(/-\s*np$/i, '')); if (acc === k || (j === i && acc.startsWith(k) && /^[A-Za-zÀ-ú]+-/.test(antes[j].t) === false && acc.length - k.length <= 2 && /np$/.test(acc))) { if (k.length > cmp(mot).length) { mot = m; posM = i } break } if (!k.startsWith(acc)) break } }
       }
       if (mot) o.queixa = mot;
-      const nomeWs = antes.slice(iniTok, posM >= 0 ? posM : antes.findIndex(w => /\d{2}[:.]\d{2}/.test(w.t)) >>> 0);
-      const nomeTxt = nomeWs.map(w => w.t).join(' ').replace(/([a-zà-ú])([A-ZÀ-Ú])/g, '$1 $2');
-      const pal = nomeTxt.split(/\s+/).filter(w => /^[A-ZÀ-Ú][a-zà-ú]{1,}\.?$/.test(w) || /^(de|da|do|dos|das)$/i.test(w));
-      const ini = pal.filter(w => !/^(de|da|do|dos|das)$/i.test(w)).map(w => w[0].toUpperCase()).join('');
-      if (ini.length >= 2) o.iniciais = ini.slice(0, 5);
-      const nm = pal.join(' ').replace(/^(de|da|do|dos|das)\s+/i, '').trim(); if (ini.length >= 2) o.nome = nm;
+      if (temCol) { const iM = antes.findIndex(w => w.x0 >= xMot - 25); if (iM > iniTok) { posM = iM; if (!mot) { const mw = antes.filter(w => w.x0 >= xMot - 25 && (xTem == null || w.x0 < xTem - 25)).map(w => w.t).join(' ').replace(/\s*-\s*NP\b/i, '').trim(); if (mw) o.queixa = mw } } }
+      let fim = posM;
+      if (fim < 0) { fim = antes.findIndex((w, i) => i >= iniTok && (/\d/.test(w.t) || /^(m\w{2,4}ul|f\w{1,3}min)/i.test(sem(w.t)))); if (fim < 0) fim = antes.length }
+      const pal = antes.slice(iniTok, fim).map(w => w.t.replace(/([a-zà-ú])([A-ZÀ-Ú])/g, '$1 $2')).join(' ').split(/\s+/).map(w => w.replace(/[.…,;:]+$/, '').replace(/^[^A-Za-zÀ-ú]+/, ''))
+        .filter(w => /^[A-Za-zÀ-ú'-]{2,}$/.test(w) || /^(de|da|do|dos|das|e)$/i.test(w));
+      const tit = w => /^(de|da|do|dos|das|e)$/i.test(w) ? w.toLowerCase() : w[0].toUpperCase() + (w === w.toUpperCase() ? w.slice(1).toLowerCase() : w.slice(1));
+      const nomeP = pal.map(tit);
+      while (nomeP.length && /^(de|da|do|dos|das|e)$/.test(nomeP[0])) nomeP.shift();
+      const ini = nomeP.filter(w => !/^(de|da|do|dos|das|e)$/.test(w)).map(w => w[0]).join('');
+      if (ini.length >= 1) { o.iniciais = ini.slice(0, 5); o.nome = nomeP.join(' ') }
       // médico = palavras logo após o atendimento até o primeiro horário
       const med = []; for (const w of depois) { const t = w.t.replace(/[.…]+$/, ''); if (/^(de|da|do|dos|das)$/i.test(t) && med.length) { med.push(t.toLowerCase()); continue } if (!/^[A-ZÀ-Ú][A-Za-zÀ-ú]{1,}$/.test(t)) break; med.push(t); if (med.length >= 6) break }
       while (med.length && /^(de|da|do|dos|das)$/.test(med[med.length - 1])) med.pop();
@@ -115,7 +131,7 @@
     const { data } = await w.recognize(canvas, {}, { blocks: true, text: true });
     const lines = [];
     for (const b of data.blocks || []) for (const pa of b.paragraphs) for (const l of pa.lines)
-      lines.push({ t: l.text.trim(), y: l.bbox.y0, h: l.bbox.y1 - l.bbox.y0, words: l.words.map(x => ({ t: x.text, x0: x.bbox.x0 })) });
+      lines.push({ t: l.text.trim(), y: l.bbox.y0, h: l.bbox.y1 - l.bbox.y0, words: l.words.map(x => ({ t: x.text, x0: x.bbox.x0, x1: x.bbox.x1 })) });
     return lines;
   }
   async function ler(file, prog) {

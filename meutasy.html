@@ -138,7 +138,7 @@ function render(){
   if(filtro==='ag')l=l.filter(p=>situacao(p)[0]==='ag');
   if(filtro==='pr')l=l.filter(p=>situacao(p)[0]==='pr');
   if(filtro==='al')l=l.filter(p=>p.al);
-  l.sort((a,b)=>(b.al-a.al)||((situacao(b)[0]==='pr')-(situacao(a)[0]==='pr'))||(a.t-b.t));
+  l.sort((a,b)=>((a.ord??1e9)-(b.ord??1e9))||(a.t-b.t)); // mesma ordem do print do Tasy
   $('tb').innerHTML=l.length?l.map(row).join(''):`<tr><td colspan="11" class="empty">${st.pts.length?'Nada neste filtro.':'Lista vazia. Cole um print do painel do Tasy (Ctrl + V) ou use “＋ Paciente”.'}</td></tr>`;
 }
 function row(p){
@@ -171,7 +171,7 @@ function menu(id,btn){fecharMenu();const m=document.createElement('div');m.class
 function fecharMenu(){if(menuAberto){menuAberto.remove();menuAberto=null}}
 document.addEventListener('click',e=>{if(menuAberto&&!menuAberto.contains(e.target))fecharMenu()});
 function addEx(id,n){fecharMenu();const p=P(id);if(!p.exames.some(e=>nz(e.n)===nz(n)))p.exames.push({n:n.trim(),s:'pend'});save();render()}
-function novo(){st.pts.push({id:newId(),t:Date.now(),senha:'',nome:'',atend:'',idade:'',motivo:'',exames:[],obs:'',al:false,done:false});filtro='todos';syncFiltro();save();render();
+function novo(){st.pts.push({id:newId(),t:Date.now(),ord:Math.max(-1,...st.pts.map(p=>p.ord??-1))+1,senha:'',nome:'',atend:'',idade:'',motivo:'',exames:[],obs:'',al:false,done:false});filtro='todos';syncFiltro();save();render();
   const ins=document.querySelectorAll('#tb input.nm');const last=[...ins].pop();if(last)last.focus()}
 function limpar(){if(st.pts.length&&!confirm('Apagar a lista inteira e começar um novo plantão?'))return;st={data:hoje(),pts:[]};save();render()}
 $('filtro').onclick=e=>{const b=e.target.closest('button');if(!b)return;filtro=b.dataset.f;syncFiltro();render()};
@@ -196,14 +196,17 @@ function marcar(){
 }
 function importar(){
   let nv=0,at=0;const now=Date.now();
+  // a ordem do último print manda; quem não veio nele fica depois, na ordem que estava
+  const fora=st.pts.slice().sort((a,b)=>((a.ord??1e9)-(b.ord??1e9))||(a.t-b.t));
+  fora.forEach((p,i)=>p.ord=10000+i);
   lidos.filter(o=>o._ok).forEach((o,i)=>{
     const ex=[...(o.pendentes||[]).map(n=>({n,s:'pend'})),...(o.realizados||[]).map(n=>({n,s:'ok'}))];
     let p=o.atendimento&&st.pts.find(x=>x.atend===o.atendimento);
     if(!p&&o.nome)p=st.pts.find(x=>nz(x.nome)&&nz(x.nome)===nz(o.nome));
-    if(p){at++;
+    if(p){at++;p.ord=i;
       for(const k of[['senha','leito'],['nome','nome'],['atend','atendimento'],['idade','idade'],['motivo','queixa']])if(!p[k[0]]&&o[k[1]])p[k[0]]=o[k[1]];
       ex.forEach(x=>{const m=p.exames.find(y=>nz(y.n)===nz(x.n));if(!m)p.exames.push(x);else if(m.s==='pend'&&x.s==='ok')m.s='ok'});
-    }else{nv++;st.pts.push({id:newId(),t:now+i,senha:o.leito||'',nome:o.nome||o.iniciais||'',atend:o.atendimento||'',idade:o.idade||'',motivo:o.queixa||'',exames:ex,obs:'',al:false,done:false})}
+    }else{nv++;st.pts.push({id:newId(),t:now+i,ord:i,senha:o.leito||'',nome:o.nome||o.iniciais||'',atend:o.atendimento||'',idade:o.idade||'',motivo:o.queixa||'',exames:ex,obs:'',al:false,done:false})}
   });
   save();render();dPrev.close();toast(`${nv} novo(s) · ${at} atualizado(s)`);
 }
