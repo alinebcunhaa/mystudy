@@ -154,7 +154,7 @@ mark{background:#ffe7a8;color:inherit;border-radius:3px;padding:0 1px}
     </select>
     <span class="shift-only" style="display:contents"><input type="date" id="s-data" onchange="saveMeta()">
     <button class="btn" onclick="openSend()" id="sendBtn">📲 Enviar pro grupo</button>
-    <button class="btn ghost" onclick="openFotos()" id="fotoBtn">📷 Prints Tasy</button>
+    <button class="btn ghost" onclick="openFotos()" id="fotoBtn">📷 Ler print</button>
     <button class="btn ghost" onclick="$('prMenu').showModal()">🖨️ Imprimir</button>
     <button class="btn ghost" onclick="exportNow()">📊 Planilha</button>
     <button class="btn ghost" onclick="openHist()">📁 Histórico</button>
@@ -318,15 +318,20 @@ mark{background:#ffe7a8;color:inherit;border-radius:3px;padding:0 1px}
 
 <dialog id="fotos">
   <div class="dlg">
-    <div class="pt-top"><h2 style="font-size:18px">📷 Prints do Tasy</h2><button class="btn small ghost" onclick="$('fotos').close()">Fechar</button></div>
-    <div class="seg" id="fotoTabs"><button data-t="f" class="on">Prints</button><button data-t="i">📥 Colar texto</button></div>
+    <div class="pt-top"><h2 style="font-size:18px">📷 Ler print do Tasy</h2><button class="btn small ghost" onclick="$('fotos').close()">Fechar</button></div>
+    <div class="seg" id="fotoTabs"><button data-t="f" class="on">Ler print</button><button data-t="i">📥 Colar texto</button></div>
     <div id="tabF">
       <div class="row" style="margin:8px 0">
-        <label class="btn" style="text-align:center;margin:0;text-transform:none;letter-spacing:0;font-size:15px;color:var(--on)">📷 Foto / arquivo<input type="file" accept="image/*" multiple id="fotoIn" style="display:none" onchange="addFotos(this.files);this.value=''"></label>
+        <label class="btn" style="text-align:center;margin:0;text-transform:none;letter-spacing:0;font-size:15px;color:var(--on)">📷 Foto / arquivo<input type="file" accept="image/*"  id="fotoIn" style="display:none" onchange="addFotos(this.files);this.value=''"></label>
         <button class="btn ghost" onclick="pasteFoto()">📋 Colar print</button>
       </div>
-      <p class="hint">No computador: tire o print do Tasy (<b>Win + Shift + S</b>) e aperte <b>Ctrl + V</b> aqui. No celular: tire foto da tela. <b>✨ A página lê o print sozinha</b> e já cria/atualiza os pacientes (exames pendentes, alterados, conduta e categoria sugerida).</p>
-      <div class="empty" id="lendo" style="display:none">✨ Lendo o print… (uns 10–20 s)</div>
+      <p class="hint">No computador: print do painel do Tasy (<b>Win + Shift + S</b>) e <b>Ctrl + V</b> aqui. No celular: foto da tela (lê pior por causa das listras do monitor). A leitura é feita <b>neste aparelho</b>: nada é enviado nem guardado.</p>
+      <div class="empty" id="lendo" style="display:none">🔎 Lendo o print…</div>
+      <div id="ocrPrev" style="display:none">
+        <input id="ocrMed" placeholder="Seu nome como aparece no Tasy (marca só os seus)" oninput="ocrMarcar()" style="margin:6px 0;width:100%;padding:10px 12px;border:1px solid #0002;border-radius:10px;font:inherit">
+        <div id="ocrList"></div>
+        <button class="btn full" style="margin-top:8px" onclick="ocrCriar()">Criar pacientes marcados</button>
+      </div>
       <div class="fgrid" id="fgrid"></div>
     </div>
     <div id="tabI" style="display:none">
@@ -2638,6 +2643,7 @@ var qrcode = function() {
 }));
 
 </script>
+<script src="psa-ocr.js"></script>
 <script>
 // ===== NUVEM (Supabase) =====
 const SB_URL='https://ymdtygcxjopjikbloydp.supabase.co';
@@ -2818,37 +2824,42 @@ async function cloud(fn,args){
 // ---------- prints do Tasy ----------
 let fotos=[];
 $('fotoTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('fotoTabs').children].forEach(x=>x.classList.toggle('on',x===b));$('tabF').style.display=b.dataset.t==='f'?'':'none';$('tabI').style.display=b.dataset.t==='i'?'':'none'};
-async function openFotos(){$('fotos').showModal();if(!PIN){$('fgrid').innerHTML='<div class="empty">Conecte a nuvem (PIN) para guardar os prints e abrir no celular.</div>';return}
-  $('fgrid').innerHTML='<div class="empty">Carregando…</div>';await loadFotos()}
+async function openFotos(){$('fotos').showModal();$('fgrid').innerHTML=''}
 async function loadFotos(){
   try{fotos=(await cloud('psa_foto_listar',{p_plantao:meta.id}))||[]}
   catch(e){$('fgrid').innerHTML=`<div class="empty">${e.setup?'Falta rodar o SQL dos prints no Supabase (te mandei no chat).':'Sem conexão com a nuvem.'}</div>`;return}
   renderFotos();
 }
 function renderFotos(){
-  $('fotoBtn').textContent='📷 Prints Tasy'+(fotos.length?` (${fotos.length})`:'');
+  $('fotoBtn').textContent='📷 Ler print';
   if(!$('fotos').open)return;
   $('fgrid').innerHTML=fotos.length?fotos.map((f,i)=>`<div class="fitem"><img src="${f.img}" onclick="fviewImg.src=this.src;fview.showModal()"><div class="fbar"><span>${new Date(+f.criado).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span><span><a href="${f.img}" download="tasy_${i+1}.jpg">⬇</a> <button onclick="delFoto('${f.id}')">🗑</button></span></div></div>`).join(''):'<div class="empty">Nenhum print neste plantão.</div>';
 }
 function shrink(file){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1800/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);ok(c.toDataURL('image/jpeg',0.8))};im.onerror=no;im.src=URL.createObjectURL(file)})}
+let ocrPts=[];
 async function addFotos(files){
-  if(!PIN){toast('Conecte a nuvem primeiro');openLock();return}
-  let nv=0,at=0,err='';
+  let err='';ocrPts=[];$('ocrPrev').style.display='none';
   for(const f of files){if(!f.type.startsWith('image/'))continue;
-    let img;try{img=await shrink(f)}catch(e){err='Imagem inválida';continue}
-    setLendo(true);
-    try{const r=importArr(await lerPrint(img));nv+=r.novos;at+=r.atual}catch(e){err=e.message}
+    setLendo(0);
+    try{const r=await PSAOCR.ler(f,setLendo);ocrPts.push(...r.pts)}catch(e){err=e.message||'Falhou a leitura'}
   }
-  setLendo(false);
-  if(nv||at){$('fotos').close();toast(`✨ ${nv} novo(s) · ${at} atualizado(s)`)}
-  else toast(err?'⚠ '+err:'Nenhum paciente lido no print');
+  setLendo(null);
+  if(!ocrPts.length){toast(err?'⚠ '+err:'Não achei pacientes no print');return}
+  $('ocrMed').value=getJ(KEY+'_med','');ocrMarcar(true);$('ocrPrev').style.display='';
 }
-async function lerPrint(img){
-  const r=await fetch(SB_URL+'/functions/v1/psa-ler-print',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({pin:PIN,img})});
-  let d={};try{d=await r.json()}catch(e){}
-  if(!r.ok)throw new Error(r.status===404?'A função de leitura não está no Supabase':d.error||('erro '+r.status));
-  return d.pts||[]}
-function setLendo(on){const h=$('lendo');if(h)h.style.display=on?'':'none'}
+function setLendo(p){const h=$('lendo');if(!h)return;h.style.display=p==null?'none':'';if(p!=null)h.textContent='🔎 Lendo o print… '+Math.round(p*100)+'%'}
+function ocrMarcar(first){
+  const q=$('ocrMed').value.trim();setJ(KEY+'_med',q);
+  const nz=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,'');
+  const meu=o=>!q||q.split(/\s+/).every(w=>nz(o.medico).includes(nz(w)));
+  ocrPts.forEach(o=>o._ok=meu(o));
+  const nMeus=ocrPts.filter(o=>o._ok).length;
+  $('ocrList').innerHTML=`<p class="hint">${ocrPts.length} lidos · ${nMeus} marcados. Confira antes de criar: o leitor pode errar letras.</p>`+ocrPts.map((o,i)=>`<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #0001;text-transform:none;letter-spacing:0;font-size:14px;color:inherit"><input type="checkbox" ${o._ok?'checked':''} onchange="ocrPts[${i}]._ok=this.checked" style="width:auto;margin-top:3px"><span><b>${esc(o.leito||'—')}</b> · ${esc(o.iniciais||'?')}${o.idade?' · '+esc(o.idade)+'a':''}${o.queixa?' · '+esc(o.queixa):''}<br><small style="opacity:.7">${esc(o.medico||'médico ?')} · at. ${esc(o.atendimento||'?')}${o.pendentes?' · ⏳ '+esc(o.pendentes.join(', ')):''}${o.realizados?' · ✓ '+esc(o.realizados.join(', ')):''}</small></span></label>`).join('');
+}
+function ocrCriar(){
+  const sel=ocrPts.filter(o=>o._ok);if(!sel.length){toast('Nenhum marcado');return}
+  const r=importArr(sel);ocrPts=[];$('ocrPrev').style.display='none';$('fotos').close();
+  toast(`${r.novos} novo(s) · ${r.atual} atualizado(s) ✓`)}
 async function pasteFoto(){try{const items=await navigator.clipboard.read();const fs=[];for(const it of items)for(const ty of it.types)if(ty.startsWith('image/'))fs.push(new File([await it.getType(ty)],'print',{type:ty}));if(fs.length)addFotos(fs);else toast('Nenhuma imagem copiada')}catch(e){toast('Use Ctrl + V nesta tela')}}
 document.addEventListener('paste',e=>{if(!$('fotos').open)return;const fs=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'));if(fs.length){e.preventDefault();addFotos(fs)}});
 async function delFoto(id){if(!confirm('Apagar este print?'))return;try{await cloud('psa_foto_excluir',{p_id:id})}catch(e){}fotos=fotos.filter(f=>f.id!==id);renderFotos()}

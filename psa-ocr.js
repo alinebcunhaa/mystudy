@@ -1,0 +1,135 @@
+// Leitura do painel do PA (Tasy) por OCR, 100% no navegador (Tesseract.js hospedado no próprio mystudy).
+// Nada sai do aparelho. Uso: const {pts} = await PSAOCR.ler(fileOuBlob, p => progresso(p))
+(function (root) {
+  const BASE = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src.replace(/[^/]*$/, '')) || './';
+  const MOTIVOS = ['Dor abdominal', 'Dor no peito', 'Dor torácica', 'Falta de ar', 'Mal estar', 'Infecção', 'Emergência',
+    'Diarreia', 'Vômito', 'Náusea', 'Febre', 'Gripe', 'Tosse', 'Dores', 'Alergia', 'Tontura', 'Cefaleia', 'Trauma',
+    'Queda', 'Ferimento', 'Retorno', 'Medicação', 'Urgência', 'Hipertensão', 'Convulsão', 'Síncope', 'Dor'];
+  const EXAMES = /^(TC|RX|USG?|HEM|PCR|NA|K|CRE|URE|URO|TGO|TGP|DIM|EAS|ECG|TROP|TRO|LAC|GAS|GSA|CK|BHCG|BETA|AMI|LIP|BT|COAG|TP|TTPA|GLI|MG|CA|FA|GGT|ALB|CONTR\w*|URC|HMC|CULT\w*|BIL|LIPA|AMIL)$/;
+  const sem = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  // corrige letras que o OCR confunde com números
+  const num = s => String(s).replace(/[SsＳ]/g, '5').replace(/[OoDQ]/g, '0').replace(/[Il|\]\[!]/g, '1').replace(/B/g, '8').replace(/Z/g, '2').replace(/E/g, '8').replace(/A/g, '4').replace(/G/g, '6').replace(/T/g, '7').replace(/[^\d]/g, '');
+
+  function parseLinhas(lines) {
+    // posição das colunas pelo cabeçalho (se aparecer)
+    let xReal = null, xPend = null, xMed = null;
+    for (const l of lines) for (const w of l.words || []) {
+      const t = sem(w.t);
+      if (/^realiza/.test(t)) xReal = w.x0;
+      if (/^pendent/.test(t)) xPend = w.x0;
+      if (/^medic[oa]$/.test(t) && xMed == null) xMed = w.x0;
+    }
+    const rows = [];
+    for (const l of lines) {
+      const ws = (l.words && l.words.length) ? l.words : l.t.split(/\s+/).map(t => ({ t }));
+      const toks = ws.map(w => w.t);
+      // atendimento: token de 8 dígitos (após correção), começando por 5
+      let ia = -1, atend = '';
+      toks.forEach((t, i) => { if (ia >= 0) return; const c = t.replace(/[.,;:]$/, ''); if (c.length < 7 || c.length > 10) return; if (/[a-z]{2}|[/:]/.test(c)) return; const d = num(c); if (/^\d{8,9}$/.test(d) && (c.match(/\d/g) || []).length >= 4) { ia = i; atend = d.length === 8 ? d : '' } });
+      if (ia < 0) { if (rows.length && l.y != null && Math.abs(l.y - rows[rows.length - 1].y) < (l.h || 30) * 1.2) rows[rows.length - 1].extra.push(...ws); continue }
+      rows.push({ y: l.y, ws, ia, atend, extra: [] });
+    }
+    // descarta atendimentos com prefixo diferente da maioria (erro de leitura)
+    const pref = {}; rows.filter(r => r.atend).forEach(r => pref[r.atend.slice(0, 2)] = (pref[r.atend.slice(0, 2)] || 0) + 1);
+    const top = Object.keys(pref).sort((a, b) => pref[b] - pref[a])[0];
+    return rows.filter(r => rows.length < 3 || !r.atend || r.atend.slice(0, 2) === top).map(r => {
+      const antes = r.ws.slice(0, r.ia), depois = r.ws.slice(r.ia + 1).concat(r.extra);
+      const txtA = antes.map(w => w.t).join(' ');
+      const o = { atendimento: r.atend };
+      // senha (ex.: CI105, P4033, UM316, D5005, OR741)
+      const s0 = antes.slice(0, 3).find(w => /^[A-Z][A-Z0-9]{0,2}\d{2,3}$/.test(w.t) && w.t.length >= 4 && w.t.length <= 6);
+      if (s0) { const m = s0.t.match(/^([A-Z][A-Z]?)([A-Z0-9]{2,4})$/), d = m && num(m[2]); o.leito = m && /^\d{3,4}$/.test(d) ? m[1] + d : s0.t }
+      const sx = sem(txtA).match(/\b(m\w{2,4}ul\w*|f\w{1,3}min\w*|f\w{2,3}nino)\b/);
+      if (sx) o.sexo = /^m/.test(sx[1]) ? 'M' : 'F';
+      const iS = antes.findIndex(w => /^(m\w{2,4}ul|f\w{1,3}min|f\w{2,3}nin)/i.test(sem(w.t)));
+      let id = null;
+      if (iS >= 0) { const t = antes.slice(iS + 1).map(w => w.t).filter(t => t !== '—' && t !== '-').join(' ').replace(/^[S]/, '5');
+        id = t.match(/^(\d{1,3})\s?a/i) || t.match(/^(\d{1,2})[28]\s?\d{1,2}\s?[mMd]/) || t.match(/^(\d{1,2})[a2]\b/); }
+      if (!id) id = txtA.match(/\b(\d{1,3})\s?a\s?\d{0,2}\s?m/i) || txtA.match(/\b(\d{1,3})a\b/i);
+      if (id && +id[1] < 120) o.idade = String(+id[1]);
+      // motivo + nome (nome = palavras com letras entre a senha e o motivo)
+      // índice da palavra onde começa o motivo (comparando sem espaços/acentos)
+      const iniTok = 1; let posM = -1, mot = '';
+      for (let i = iniTok; i < antes.length && posM < 0; i++) {
+        const resto = sem(antes.slice(i, i + 4).map(w => w.t).join('')).replace(/[^a-z]/g, '');
+        for (const m of MOTIVOS) { const k = sem(m).replace(/[^a-z]/g, ''); if (resto.startsWith(k) && k.length > sem(mot).replace(/[^a-z]/g, '').length) { mot = m; posM = i } }
+      }
+      if (mot) o.queixa = mot;
+      const nomeWs = antes.slice(iniTok, posM >= 0 ? posM : antes.findIndex(w => /\d{2}[:.]\d{2}/.test(w.t)) >>> 0);
+      const nomeTxt = nomeWs.map(w => w.t).join(' ').replace(/([a-zà-ú])([A-ZÀ-Ú])/g, '$1 $2');
+      const pal = nomeTxt.split(/\s+/).filter(w => /^[A-ZÀ-Ú][a-zà-ú]{1,}\.?$/.test(w) || /^(de|da|do|dos|das)$/i.test(w));
+      const ini = pal.filter(w => !/^(de|da|do|dos|das)$/i.test(w)).map(w => w[0].toUpperCase()).join('');
+      if (ini.length >= 2) o.iniciais = ini.slice(0, 5);
+      // médico = palavras logo após o atendimento até o primeiro horário
+      const med = []; for (const w of depois) { const t = w.t.replace(/[.…]+$/, ''); if (/^(de|da|do|dos|das)$/i.test(t) && med.length) { med.push(t.toLowerCase()); continue } if (!/^[A-ZÀ-Ú][A-Za-zÀ-ú]{1,}$/.test(t)) break; med.push(t); if (med.length >= 6) break }
+      while (med.length && /^(de|da|do|dos|das)$/.test(med[med.length - 1])) med.pop();
+      if (med.length) o.medico = med.join(' ').replace(/\.+$/, '');
+      // exames: tokens tipo TC(1), HEM(1), RX(2), USG…
+      const pend = [], real = [];
+      for (const w of depois) for (const m of w.t.toUpperCase().replace(/[^A-ZÇ0-9()]/g, ' ').matchAll(/([A-ZÇ]{2,10})(\(\d?\)?|\))?/g)) {
+        if (!m[2] && !EXAMES.test(m[1])) continue;
+        if (m[2] && m[1].length > 5 && !EXAMES.test(m[1])) continue;
+        const q = (m[2] || '').match(/\d/), nome = m[1] + (q && q[0] !== '1' ? '(' + q[0] + ')' : '');
+        if (xPend != null && w.x0 != null && w.x0 >= xPend - 15) pend.push(nome);
+        else if (xReal != null && w.x0 != null && w.x0 >= xReal - 15) real.push(nome);
+        else if (xReal == null) pend.push(nome); else real.push(nome);
+      }
+      if (pend.length) o.pendentes = [...new Set(pend)];
+      if (real.length) o.realizados = [...new Set(real)];
+      o.categoria = pend.length ? 'exames' : real.length ? 'reaval' : 'medic';
+      return o;
+    });
+  }
+
+  // ---------- OCR no navegador ----------
+  let worker = null;
+  function carregar(src) { return new Promise((ok, no) => { if (root.Tesseract) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Não carregou o leitor')); document.head.appendChild(s) }) }
+  async function getWorker(prog) {
+    if (worker) return worker;
+    await carregar(BASE + 'vendor/tesseract/tesseract.min.js');
+    worker = await root.Tesseract.createWorker('por', 1, {
+      workerPath: BASE + 'vendor/tesseract/worker.min.js', corePath: BASE + 'vendor/tesseract/', langPath: BASE + 'vendor/tesseract/lang',
+      logger: m => { if (prog && m.status === 'recognizing text') prog(m.progress) }
+    });
+    await worker.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' });
+    return worker;
+  }
+  // tons de cinza, contraste e ampliação; gira em graus (0/90/270)
+  function preparar(img, rot) {
+    const sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
+    const W0 = rot % 180 ? sh : sw, H0 = rot % 180 ? sw : sh;
+    const k = Math.max(1, Math.min(2.5, 2600 / W0)), W = Math.round(W0 * k), H = Math.round(H0 * k);
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.translate(W / 2, H / 2); g.rotate(-rot * Math.PI / 180);
+    g.imageSmoothingQuality = 'high'; g.drawImage(img, -sw * k / 2, -sh * k / 2, sw * k, sh * k);
+    const d = g.getImageData(0, 0, W, H), p = d.data, hist = new Array(256).fill(0);
+    for (let i = 0; i < p.length; i += 4) { const v = (p[i] * 299 + p[i + 1] * 587 + p[i + 2] * 114) / 1000 | 0; p[i] = v; hist[v]++ }
+    let lo = 0, hi = 255, acc = 0, n = p.length / 4; while (acc < n * 0.01) acc += hist[lo++]; acc = 0; while (acc < n * 0.01) acc += hist[hi--];
+    const sc = 255 / Math.max(1, hi - lo);
+    for (let i = 0; i < p.length; i += 4) { const v = Math.max(0, Math.min(255, (p[i] - lo) * sc)); p[i] = p[i + 1] = p[i + 2] = v }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.putImageData(d, 0, 0); return c;
+  }
+  async function ocr(canvas, prog) {
+    const w = await getWorker(prog);
+    const { data } = await w.recognize(canvas, {}, { blocks: true, text: true });
+    const lines = [];
+    for (const b of data.blocks || []) for (const pa of b.paragraphs) for (const l of pa.lines)
+      lines.push({ t: l.text.trim(), y: l.bbox.y0, h: l.bbox.y1 - l.bbox.y0, words: l.words.map(x => ({ t: x.text, x0: x.bbox.x0 })) });
+    return lines;
+  }
+  async function ler(file, prog) {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Imagem inválida')); i.src = URL.createObjectURL(file) });
+    const retrato = img.naturalHeight > img.naturalWidth * 1.15;
+    const tentativas = retrato ? [90, 270, 0] : [0, 90, 270];
+    let melhor = [], linhas = [];
+    for (const r of tentativas) {
+      const ls = await ocr(preparar(img, r), prog), pts = parseLinhas(ls);
+      if (pts.length > melhor.length) { melhor = pts; linhas = ls }
+      if (pts.length >= 2) break;
+    }
+    URL.revokeObjectURL(img.src);
+    return { pts: melhor, linhas };
+  }
+  root.PSAOCR = { ler, parseLinhas };
+  if (typeof module !== 'undefined') module.exports = { parseLinhas };
+})(typeof window !== 'undefined' ? window : globalThis);
