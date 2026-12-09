@@ -22,6 +22,18 @@
       if (/^motivo/.test(t)) xMot = w.x0;
       if (/^tempo/.test(t)) xTem = w.x0;
     }
+    // colunas pelo cabeçalho, em qualquer ordem (Senha, Paciente, Médico, Atendimento…)
+    const CHAVES = [['senha', /^senha/], ['leito', /^leito/], ['paciente', /^pacient/], ['motivo', /^motivo/], ['tempo', /^tempo/], ['sexo', /^sexo/],
+      ['idade', /^idade/], ['hora', /^hora/], ['atend', /^atendim/], ['medico', /^medico$|^medica$|^profission/], ['inicio', /^inicio/], ['fim', /^fim/],
+      ['medicacao', /^medicac/], ['adep', /^adep/], ['real', /^realiza/], ['pend', /^pendent/], ['conv', /^conven/], ['esp', /^especial/], ['class', /^classif|^risco/]];
+    let cols = null;
+    for (const l of lines) {
+      const ws = (l.words || []).flatMap(w => w.t.replace(/([a-zà-ú.])([A-ZÀ-Ú])/g, '$1 $2').split(/\s+/).map((t, i, a) => ({ t, x0: w.x0 + (w.x1 != null ? (w.x1 - w.x0) * i / a.length : 0) })));
+      const found = [];
+      for (const w of ws) { const t = sem(w.t).replace(/[^a-z]/g, ''); const k = CHAVES.find(c => c[1].test(t)); if (k && !found.some(f => f.k === k[0])) found.push({ k: k[0], x: w.x0 }) }
+      if (found.length >= 4 && found.some(f => f.k === 'paciente')) { cols = found.sort((a, b) => a.x - b.x); break }
+    }
+    const colDe = x => { if (!cols || x == null) return null; let c = null; for (const k of cols) if (x + 12 >= k.x) c = k.k; return c };
     const rows = [];
     for (const l of lines) {
       const ws = (l.words && l.words.length) ? l.words : l.t.split(/\s+/).map(t => ({ t }));
@@ -94,6 +106,21 @@
       if (pend.length) o.pendentes = [...new Set(pend)];
       if (real.length) o.realizados = [...new Set(real)];
       o.categoria = pend.length ? 'exames' : real.length ? 'reaval' : 'medic';
+      // com cabeçalho: cada palavra vai para a coluna em que está (vale qualquer ordem de colunas)
+      if (cols) {
+        const by = {}; for (const w of r.ws.concat(r.extra)) { const c = colDe(w.x0); if (c) (by[c] = by[c] || []).push(w.t) }
+        const tx = k => (by[k] || []).join(' ').replace(/\s+/g, ' ').trim();
+        if (by.paciente) {
+          const nm = tx('paciente').replace(/([a-zà-ú])([A-ZÀ-Ú])/g, '$1 $2').split(/\s+/).map(w => w.replace(/[.…,;:]+$/, '').replace(/^[^A-Za-zÀ-ú]+/, ''))
+            .filter(w => /^[A-Za-zÀ-ú'-]{2,}$/.test(w) || /^(de|da|do|dos|das|e)$/i.test(w))
+            .map(w => /^(de|da|do|dos|das|e)$/i.test(w) ? w.toLowerCase() : w[0].toUpperCase() + (w === w.toUpperCase() ? w.slice(1).toLowerCase() : w.slice(1)));
+          if (nm.length) { o.nome = nm.join(' '); o.iniciais = nm.filter(w => !/^(de|da|do|dos|das|e)$/.test(w)).map(w => w[0]).join('').slice(0, 5) }
+        }
+        if (by.medico) o.medico = tx('medico').replace(/[.…]+$/, '');
+        if (by.motivo) { const m = tx('motivo').replace(/\s*-\s*NP\b/i, '').trim(); if (m) o.queixa = m }
+        if (by.senha || by.leito) { const t = (by.senha || by.leito)[0]; if (t && /\w/.test(t)) o.leito = o.leito || t }
+        if (by.idade) { const m = tx('idade').match(/^(\d{1,3})/); if (m && +m[1] < 120) o.idade = String(+m[1]) }
+      }
       return o;
     });
   }
