@@ -100,6 +100,8 @@ pre{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;
 
 <dialog id="dAl"><div class="dlg">
   <div class="top"><h2 style="font-size:18px">🚨 Enviar alertas pro celular</h2><button class="btn small ghost" onclick="dAl.close()">Fechar</button></div>
+  <div id="alEdit"></div>
+  <p class="hint" style="margin:10px 0 4px">Mensagem que vai no QR:</p>
   <pre id="alMsg"></pre>
   <div class="bar" style="justify-content:space-between">
     <div class="seg" id="qrMode"><button data-q="wa" class="on">QR abre o WhatsApp</button><button data-q="txt">QR só com texto</button></div>
@@ -225,7 +227,13 @@ function msgAlertas(){
       alt.length?`Alterado: ${alt.join(', ')}`:'',
       pend.length?`Pendente: ${pend.join(', ')}`:''].filter(Boolean).join('\n')}).join('\n\n');
 }
-function abrirAlertas(){const m=msgAlertas();if(!m){toast('Nenhum paciente com ⚠️ alerta');return}dAl.showModal();desenhaQR()}
+function abrirAlertas(){const m=msgAlertas();if(!m){toast('Nenhum paciente com ⚠️ alerta');return}
+  // salva o campo que estiver sendo editado na tabela antes de montar a mensagem
+  const a=document.activeElement;if(a&&a.classList&&a.classList.contains('cell'))a.dispatchEvent(new Event('change'));
+  const l=st.pts.filter(p=>p.al&&!p.done);
+  $('alEdit').innerHTML=l.map(p=>`<label style="display:block;font-size:13px;font-weight:700;color:var(--on);margin:8px 0 3px">⚠️ ${esc(p.nome||'Sem nome')} · ${esc(p.atend||'—')}</label><textarea class="field" rows="2" placeholder="Alteração / o que prestar atenção…" oninput="P('${p.id}').obs=this.value;save();clearTimeout(window._qt);window._qt=setTimeout(desenhaQR,350)">${esc(p.obs)}</textarea>`).join('');
+  dAl.showModal();desenhaQR()}
+dAl.addEventListener('close',render);
 function desenhaQR(){
   const m=msgAlertas();$('alMsg').textContent=m;$('qrs').innerHTML='';
   splitForQR(m).forEach((part,i,a)=>{const w=document.createElement('div');w.className='qrwrap';
