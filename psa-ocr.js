@@ -24,14 +24,18 @@
       if (/^tempo/.test(t)) xTem = w.x0;
     }
     // colunas pelo cabeçalho, em qualquer ordem (Senha, Paciente, Médico, Atendimento…)
-    const CHAVES = [['senha', /^senha/], ['leito', /^leito/], ['paciente', /^pacient|^nome$|^nomedopaciente/], ['motivo', /^motivo/], ['tempo', /^tempo/], ['sexo', /^sexo/],
+    const CHAVES = [['status', /^status/], ['local', /^local$/], ['senha', /^senha/], ['leito', /^leito/], ['paciente', /^pacient|^nome$|^nomedopaciente/], ['motivo', /^motivo/], ['tempo', /^tempo/], ['sexo', /^sexo/],
       ['idade', /^idade/], ['hora', /^hora/], ['atend', /^atendim/], ['medico', /^medico$|^medica$|^profission/], ['inicio', /^inicio/], ['fim', /^fim/],
       ['medicacao', /^medicac/], ['adep', /^adep/], ['real', /^realiza/], ['pend', /^pendent/], ['conv', /^conven/], ['esp', /^especial/], ['class', /^classif|^risco/]];
     let cols = null;
     for (const l of lines) {
       const ws = (l.words || []).flatMap(w => w.t.replace(/([a-zà-ú.])([A-ZÀ-Ú])/g, '$1 $2').split(/\s+/).map((t, i, a) => ({ t, x0: w.x0 + (w.x1 != null ? (w.x1 - w.x0) * i / a.length : 0) })));
       const found = [];
-      for (const w of ws) { const t = sem(w.t).replace(/[^a-z]/g, ''); const k = CHAVES.find(c => c[1].test(t)); if (k && !found.some(f => f.k === k[0])) found.push({ k: k[0], x: w.x0 }) }
+      let prev = '';
+      for (const w of ws) { const t = sem(w.t).replace(/[^a-z]/g, ''); const k = CHAVES.find(c => c[1].test(t));
+        // "Status paciente" e "Tempo local PA" não são as colunas Paciente / Local
+        if (k && !(prev === 'status' && k[0] === 'paciente') && !(prev === 'tempo' && k[0] === 'local') && !found.some(f => f.k === k[0])) found.push({ k: k[0], x: w.x0 });
+        prev = t }
       if (found.length >= 4 && found.some(f => f.k === 'paciente')) { cols = found.sort((a, b) => a.x - b.x); break }
     }
     const colDe = x => { if (!cols || x == null) return null; let c = null; for (const k of cols) if (x + 12 >= k.x) c = k.k; return c };
@@ -146,9 +150,18 @@
           if (nm.length) { o.nome = nm.join(' '); o.iniciais = nm.filter(w => !/^(de|da|do|dos|das|e)$/.test(w)).map(w => w[0]).join('').slice(0, 5) }
         }
         if (by.medico) o.medico = tx('medico').replace(/[.…]+$/, '');
-        if (by.motivo) { const m = tx('motivo').replace(/\s*-\s*NP\b/i, '').trim(); if (m) o.queixa = m }
-        if (by.senha || by.leito) { const t = (by.senha || by.leito)[0]; if (t && /\w/.test(t)) o.leito = o.leito || t }
-        if (by.idade) { const m = tx('idade').match(/^(\d{1,3})/); if (m && +m[1] < 120) o.idade = String(+m[1]) }
+        if (by.motivo) { const m = tx('motivo').replace(/\s*-\s*NP\b/i, '').replace(/^[^A-Za-zÀ-ú]+/, '').trim(); if (m) o.queixa = m }
+        if (by.senha || by.leito) { const t = (by.senha || by.leito)[0]; const m = t && t.toUpperCase().match(/^([A-Z][A-Z]?)([A-Z0-9]{2,4})$/); const d = m && num(m[2]); if (m && /^\d{3,4}$/.test(d)) o.leito = m[1] + d; else if (t && /\w/.test(t)) o.leito = o.leito || t }
+        if (by.idade) { const t = tx('idade'); const m = t.match(/^(\d{1,3})\s?a/i) || t.match(/^(\d{1,2})[28]\s?\d{1,2}\s?[mMd]/) || t.match(/^(\d{1,2})[a2]\b/) || t.match(/^(\d{1,3})\b/); if (m && +m[1] < 120) o.idade = String(+m[1]) }
+        if (by.status) o.status = tx('status').replace(/^[^A-Za-zÀ-ú]+/, '');
+        if (by.local) o.local = tx('local');
+        if (cols.some(c => c.k === 'real' || c.k === 'pend')) {
+          const exs = k => [...new Set((by[k] || []).join(' ').toUpperCase().replace(/[^A-ZÇ0-9()]/g, ' ').match(/[A-ZÇ]{2,10}(\(\d?\)?|\))?/g) || [])].map(e => { const q = e.match(/\((\d)/); return e.replace(/\(.*$|\)$/, '') + (q && q[1] !== '1' ? '(' + q[1] + ')' : '') }).filter(e => e.length >= 2 && (e.replace(/\(.*$/, '').length <= 5 || EXAMES.test(e.replace(/\(.*$/, ''))));
+          const re = exs('real'), pe = exs('pend');
+          if (re.length) o.realizados = re; else delete o.realizados;
+          if (pe.length) o.pendentes = pe; else delete o.pendentes;
+          o.categoria = pe.length ? 'exames' : re.length ? 'reaval' : 'medic';
+        }
       }
       return o;
     });

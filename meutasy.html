@@ -113,7 +113,7 @@ pre{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;
 <div class="toast" id="toast"></div>
 
 <script src="vendor/qrcode.js"></script>
-<script src="psa-ocr.js?v=20261209d"></script>
+<script src="psa-ocr.js?v=20261209f"></script>
 <script>
 const $=id=>document.getElementById(id);
 const K='meutasy_v1', EXS=['TC','Labs','RX','USG','ECG','Urina','Troponina','Gaso'];
@@ -149,7 +149,7 @@ function row(p){
   return `<tr class="${p.al&&!p.done?'al':''} ${p.done?'done':''}">
   <td><input type="checkbox" ${p.al?'checked':''} onchange="setAl(${I},this.checked)" title="Alerta"></td>
   <td>${f('senha',60,'—')}</td>
-  <td>${f('nome',230,'Nome','nm')}</td>
+  <td>${f('nome',230,'Nome','nm')}${p.status||p.local?`<div style="font-size:11px;color:var(--muted);padding:0 6px">${esc([p.status,p.local].filter(Boolean).join(' · '))}</div>`:''}</td>
   <td>${f('atend',90,'nº')}</td>
   <td>${f('idade',38,'')}</td>
   <td>${f('motivo',100,'')}</td>
@@ -205,12 +205,12 @@ function importar(){
     const ex=[...(o.pendentes||[]).map(n=>({n,s:'pend'})),...(o.realizados||[]).map(n=>({n,s:'ok'}))];
     let p=o.atendimento&&st.pts.find(x=>x.atend===o.atendimento);
     if(!p&&o.nome)p=st.pts.find(x=>nz(x.nome)&&nz(x.nome)===nz(o.nome));
-    if(p){at++;p.ord=i;
+    if(p){at++;p.ord=i;if(o.status)p.status=o.status;if(o.local)p.local=o.local;
       p.auto=p.auto||{};
       // atualiza o que veio do print; só não mexe no que você corrigiu à mão
       for(const k of[['senha','leito'],['nome','nome'],['atend','atendimento'],['idade','idade'],['motivo','queixa']])if(o[k[1]]&&(!p[k[0]]||p[k[0]]===p.auto[k[0]]||!p.auto[k[0]]&&k[0]==='nome'&&!/\s/.test(p[k[0]]))){p[k[0]]=o[k[1]];p.auto[k[0]]=o[k[1]]}
       ex.forEach(x=>{const m=p.exames.find(y=>nz(y.n)===nz(x.n));if(!m)p.exames.push(x);else if(m.s==='pend'&&x.s==='ok')m.s='ok'});
-    }else{nv++;{const q={id:newId(),t:now+i,ord:i,senha:o.leito||'',nome:o.nome||o.iniciais||'',atend:o.atendimento||'',idade:o.idade||'',motivo:o.queixa||'',exames:ex,obs:'',al:false,done:false};q.auto={senha:q.senha,nome:q.nome,atend:q.atend,idade:q.idade,motivo:q.motivo};st.pts.push(q)}}
+    }else{nv++;{const q={id:newId(),t:now+i,ord:i,status:o.status||'',local:o.local||'',senha:o.leito||'',nome:o.nome||o.iniciais||'',atend:o.atendimento||'',idade:o.idade||'',motivo:o.queixa||'',exames:ex,obs:'',al:false,done:false};q.auto={senha:q.senha,nome:q.nome,atend:q.atend,idade:q.idade,motivo:q.motivo};st.pts.push(q)}}
   });
   save();render();dPrev.close();toast(`${nv} novo(s) · ${at} atualizado(s)`);
 }
