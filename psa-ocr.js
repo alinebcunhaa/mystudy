@@ -10,7 +10,8 @@
   // corrige letras que o OCR confunde com números
   const num = s => String(s).replace(/[SsＳ]/g, '5').replace(/[OoDQ]/g, '0').replace(/[Il|\]\[!]/g, '1').replace(/B/g, '8').replace(/Z/g, '2').replace(/E/g, '8').replace(/A/g, '4').replace(/G/g, '6').replace(/T/g, '7').replace(/[^\d]/g, '');
 
-  function parseLinhas(lines) {
+  function parseLinhas(lines, opts) {
+    opts = opts || {};
     // posição das colunas pelo cabeçalho (se aparecer)
     let xReal = null, xPend = null, xMed = null, xPac = null, xMot = null, xTem = null;
     for (const l of lines) for (const w of l.words || []) {
@@ -23,7 +24,7 @@
       if (/^tempo/.test(t)) xTem = w.x0;
     }
     // colunas pelo cabeçalho, em qualquer ordem (Senha, Paciente, Médico, Atendimento…)
-    const CHAVES = [['senha', /^senha/], ['leito', /^leito/], ['paciente', /^pacient/], ['motivo', /^motivo/], ['tempo', /^tempo/], ['sexo', /^sexo/],
+    const CHAVES = [['senha', /^senha/], ['leito', /^leito/], ['paciente', /^pacient|^nome$|^nomedopaciente/], ['motivo', /^motivo/], ['tempo', /^tempo/], ['sexo', /^sexo/],
       ['idade', /^idade/], ['hora', /^hora/], ['atend', /^atendim/], ['medico', /^medico$|^medica$|^profission/], ['inicio', /^inicio/], ['fim', /^fim/],
       ['medicacao', /^medicac/], ['adep', /^adep/], ['real', /^realiza/], ['pend', /^pendent/], ['conv', /^conven/], ['esp', /^especial/], ['class', /^classif|^risco/]];
     let cols = null;
@@ -106,6 +107,34 @@
       if (pend.length) o.pendentes = [...new Set(pend)];
       if (real.length) o.realizados = [...new Set(real)];
       o.categoria = pend.length ? 'exames' : real.length ? 'reaval' : 'medic';
+      // sem nome antes do atendimento (colunas em outra ordem): procura na linha inteira
+      if (!cols && (!o.nome || o.nome.split(' ').length < 2)) {
+        const todos = r.ws.filter((w, i) => i !== r.ia).concat(r.extra).flatMap(w => w.t.replace(/([a-zà-ú])(de|da|do|dos|das)([A-ZÀ-Ú])/g, '$1 $2 $3').replace(/([a-zà-ú])([A-ZÀ-Ú])/g, '$1 $2').split(/\s+/).map(t => ({ t })));
+        const motW = new Set(MOTIVOS.flatMap(m => sem(m).split(' ')));
+        const NAOE = /^(NAO|NA|URO|URE|CRE|HEM|PCR|PCRO|TC|RX|EAS|DIM|TGO|TGP|PTT|USG|ECG|NP|PA|PS|UTI|SUS)$/;
+        const runs = []; let cur = [];
+        for (const w of todos) {
+          const t = w.t.replace(/[.…,;:]+$/, '');
+          const conect = /^(de|da|do|dos|das|e)$/i.test(t);
+          const ehNome = /^[A-ZÀ-Ú][A-Za-zÀ-ú'-]+$/.test(t) && !motW.has(sem(t)) && !NAOE.test(t.toUpperCase()) && !/^(m\w{2,4}ul|f\w{1,3}min)/i.test(sem(t));
+          if (ehNome || (conect && cur.length)) cur.push(t); else { if (cur.length) runs.push(cur); cur = [] }
+        }
+        if (cur.length) runs.push(cur);
+        const bons = runs.map(r => { while (r.length && /^(de|da|do|dos|das|e)$/i.test(r[r.length - 1])) r.pop(); return r }).filter(r => r.filter(w => !/^(de|da|do|dos|das|e)$/i.test(w)).length >= 2 || (r.length === 1 && r[0].length >= 9));
+        const nzz = x => sem(x).replace(/[^a-z]/g, '');
+        const eMeu = r => opts.medico && opts.medico.trim().split(/\s+/).every(w => nzz(r.join('')).includes(nzz(w)));
+        let iMed = bons.findIndex(eMeu);
+        let pac = iMed >= 0 ? bons.find((r, i) => i !== iMed) : bons[0];
+        if (iMed < 0 && bons.length >= 2) iMed = 1;
+        if (pac) {
+          const nm = pac.map(w => /^(de|da|do|dos|das|e)$/i.test(w) ? w.toLowerCase() : w[0].toUpperCase() + (w === w.toUpperCase() ? w.slice(1).toLowerCase() : w.slice(1)));
+          o.nome = nm.join(' '); o.iniciais = nm.filter(w => !/^(de|da|do|dos|das|e)$/.test(w)).map(w => w[0]).join('').slice(0, 5);
+        }
+        if (iMed >= 0 && bons[iMed] && bons[iMed] !== pac) o.medico = bons[iMed].join(' ');
+        if (!o.queixa) { const tt = sem(todos.map(w => w.t).join(' ')); for (const m of MOTIVOS) if (new RegExp('(^|\\s)' + sem(m) + '(\\s|$|-)').test(tt)) { o.queixa = m; break } }
+        if (!o.idade) { const im = todos.map(w => w.t).join(' ').match(/\b(\d{1,3})\s?a\s?\d{0,2}\s?m/i) || todos.map(w => w.t).join(' ').match(/\b(\d{1,3})a\b/); if (im && +im[1] < 120) o.idade = String(+im[1]) }
+        if (!o.leito) { const sw = todos.find(w => /^[A-Z]{1,2}\d{3,4}$/.test(w.t)); if (sw) o.leito = sw.t }
+      }
       // com cabeçalho: cada palavra vai para a coluna em que está (vale qualquer ordem de colunas)
       if (cols) {
         const by = {}; for (const w of r.ws.concat(r.extra)) { const c = colDe(w.x0); if (c) (by[c] = by[c] || []).push(w.t) }
@@ -161,13 +190,13 @@
       lines.push({ t: l.text.trim(), y: l.bbox.y0, h: l.bbox.y1 - l.bbox.y0, words: l.words.map(x => ({ t: x.text, x0: x.bbox.x0, x1: x.bbox.x1 })) });
     return lines;
   }
-  async function ler(file, prog) {
+  async function ler(file, prog, opts) {
     const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Imagem inválida')); i.src = URL.createObjectURL(file) });
     const retrato = img.naturalHeight > img.naturalWidth * 1.15;
     const tentativas = retrato ? [90, 270, 0] : [0, 90, 270];
     let melhor = [], linhas = [];
     for (const r of tentativas) {
-      const ls = await ocr(preparar(img, r), prog), pts = parseLinhas(ls);
+      const ls = await ocr(preparar(img, r), prog), pts = parseLinhas(ls, opts);
       if (pts.length > melhor.length) { melhor = pts; linhas = ls }
       if (pts.length >= 2) break;
     }

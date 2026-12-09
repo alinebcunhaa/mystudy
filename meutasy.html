@@ -111,7 +111,7 @@ pre{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;
 <div class="toast" id="toast"></div>
 
 <script src="vendor/qrcode.js"></script>
-<script src="psa-ocr.js?v=20261209c"></script>
+<script src="psa-ocr.js?v=20261209d"></script>
 <script>
 const $=id=>document.getElementById(id);
 const K='meutasy_v1', EXS=['TC','Labs','RX','USG','ECG','Urina','Troponina','Gaso'];
@@ -183,7 +183,7 @@ async function lerArq(files){
   const f=[...files].find(f=>f.type.startsWith('image/'));if(!f)return;
   lidos=[];$('prevList').innerHTML='';$('meuNome').value=localStorage.getItem('meutasy_med')||'';dPrev.showModal();
   $('lendo').textContent='🔎 Lendo o print… (a primeira vez demora mais: baixa o leitor)';
-  try{const r=await PSAOCR.ler(f,p=>$('lendo').textContent='🔎 Lendo o print… '+Math.round(p*100)+'%');lidos=r.pts}
+  try{const r=await PSAOCR.ler(f,p=>$('lendo').textContent='🔎 Lendo o print… '+Math.round(p*100)+'%',{medico:localStorage.getItem('meutasy_med')||''});lidos=r.pts}
   catch(e){$('lendo').textContent='⚠ '+(e.message||'Falhou a leitura');return}
   if(!lidos.length){$('lendo').textContent='Não achei pacientes no print. Tente um print só da tabela do painel.';return}
   marcar();
