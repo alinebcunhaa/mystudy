@@ -143,7 +143,7 @@ function render(){
 }
 function row(p){
   const [c,t]=situacao(p), I=`'${p.id}'`;
-  const f=(k,w,ph,cls='')=>`<input class="cell ${cls}" style="min-width:${w}px" value="${esc(p[k])}" placeholder="${ph}" onchange="set(${I},'${k}',this.value)">`;
+  const f=(k,w,ph,cls='')=>`<input class="cell ${cls}" style="min-width:${w}px" value="${esc(p[k])}" placeholder="${ph}" oninput="P(${I})['${k}']=this.value;save()" onchange="set(${I},'${k}',this.value)">`;
   return `<tr class="${p.al&&!p.done?'al':''} ${p.done?'done':''}">
   <td><input type="checkbox" ${p.al?'checked':''} onchange="setAl(${I},this.checked)" title="Alerta"></td>
   <td>${f('senha',60,'—')}</td>
