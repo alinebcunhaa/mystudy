@@ -88,7 +88,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 20px 40px;color:var(--soft);font
   </div>
 </div>
 
-<footer>Respiratório do RN: Tratado de Pediatria SBP · European Consensus on RDS (2022). Sala de parto: Diretrizes SBP 2026 (PRN-SBP).</footer>
+<footer>Respiratório do RN: Tratado de Pediatria SBP · European Consensus on RDS (2022). Sala de parto: Diretrizes SBP 2026 (PRN-SBP). Exantemáticas: Tratado de Pediatria SBP · Guia de Vigilância em Saúde (MS) · AHA Kawasaki.</footer>
 
 <script>
 const TOPICS=[
@@ -113,7 +113,28 @@ const TOPICS=[
   ]},
  {id:'asma',nome:'Asma',cor:'#ffb07a'},
  {id:'dnpm',nome:'Desenvolvimento e crescimento',cor:'#ffe48a'},
- {id:'exant',nome:'Doenças exantemáticas',cor:'#4fd0e3'},
+ {id:'exant',nome:'Doenças exantemáticas',cor:'#4fd0e3',
+  fluxo:'fluxograma-exantematicas.png',mapa:'mapa-mental-exantematicas.png',
+  q:[
+   {p:'Criança de 3 anos, não vacinada, com febre alta há 4 dias, tosse, coriza e conjuntivite. Manchas branco-azuladas na mucosa jugal. O exantema começou atrás das orelhas e desce para o tronco. Além do suporte, qual a conduta?',
+    o:['Amoxicilina por 10 dias','Vitamina A, notificação imediata e isolamento respiratório','Aciclovir oral e afastamento escolar por 7 dias','Imunoglobulina intravenosa 2 g/kg'],c:1,
+    e:'Sarampo (manchas de Koplik + tosse, coriza, conjuntivite + exantema crânio-caudal). Vitamina A reduz gravidade e mortalidade; notificação em 24 h; isolamento para aerossóis.'},
+   {p:'Lactente de 10 meses com febre de 39,5 °C por 3 dias, em bom estado geral. No 4º dia a febre some e surge exantema róseo no tronco. Qual o agente mais provável?',
+    o:['Parvovírus B19','Herpesvírus humano 6','Vírus da rubéola','Streptococcus pyogenes'],c:1,
+    e:'Exantema súbito (roséola, 6ª doença): lactente, febre alta com bom estado e exantema que aparece quando a febre cai. Agente: HHV-6 (também HHV-7).'},
+   {p:'Escolar de 7 anos com febre, dor de garganta e exantema áspero que começou no pescoço, mais intenso nas dobras dos cotovelos, com palidez ao redor da boca e língua em framboesa. Por que tratar com penicilina?',
+    o:['Para encurtar o exantema','Para prevenir febre reumática','Para prevenir glomerulonefrite pós-estreptocócica','Porque o quadro é viral e evita superinfecção'],c:1,
+    e:'Escarlatina (S. pyogenes): sinal de Pastia, Filatov e língua em framboesa. Tratar até o 9º dia previne febre reumática; a glomerulonefrite não é prevenida pelo antibiótico.'},
+   {p:'Criança com anemia falciforme chega com palidez intensa e reticulócitos muito baixos. O irmão está com as bochechas muito vermelhas e um exantema rendilhado nos braços. Diagnóstico?',
+    o:['Sequestro esplênico agudo','Crise aplásica por parvovírus B19','Crise hemolítica por deficiência de G6PD','Síndrome torácica aguda'],c:1,
+    e:'O irmão tem eritema infeccioso (face esbofeteada → rendilhado). O parvovírus B19 infecta os precursores eritroides e causa crise aplásica em anemias hemolíticas crônicas (reticulocitopenia).'},
+   {p:'Adolescente de 14 anos, previamente hígido, com varicela há 24 horas. Qual a conduta?',
+    o:['Só sintomáticos, incluindo AAS para a febre','Aciclovir oral','Aciclovir intravenoso e internação','Imunoglobulina antivaricela-zóster (VZIG)'],c:1,
+    e:'Aciclovir oral está indicado em >12 anos, doença crônica de pele ou pulmão, uso de corticoide ou de AAS crônico. EV é para imunossuprimido. AAS é contraindicado (síndrome de Reye).'},
+   {p:'Criança de 2 anos com febre há 6 dias, irritada, conjuntivite bilateral sem secreção, lábios fissurados, edema de mãos e pés e exantema polimorfo. Qual o tratamento?',
+    o:['Ceftriaxona e aguardar culturas','Imunoglobulina IV 2 g/kg + AAS','Corticoide oral isolado','Penicilina benzatina'],c:1,
+    e:'Doença de Kawasaki: febre ≥5 dias + 4 de 5 critérios. IGIV 2 g/kg + AAS reduz o risco de aneurisma coronário; fazer ecocardiograma.'}
+  ]},
  {id:'hemato-rn',nome:'Doença hematológica do RN',cor:'#d4f78f'},
  {id:'sala-parto',nome:'Sala de parto',cor:'#e7c3f3',
   fluxo:'fluxograma-sala-de-parto-2026.png',mapa:'mapa-mental-sala-de-parto-2026.png',pagina:'sala-de-parto.html',
