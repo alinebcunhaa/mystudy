@@ -88,7 +88,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 20px 40px;color:var(--soft);font
   </div>
 </div>
 
-<footer>Respiratório do RN: Tratado de Pediatria SBP · European Consensus on RDS (2022). Sala de parto: Diretrizes SBP 2026 (PRN-SBP). Exantemáticas: Tratado de Pediatria SBP · Guia de Vigilância em Saúde (MS) · AHA Kawasaki. Ferro e vitaminas: SBP Anemia Ferropriva (2021) · SBP Hipovitaminose D · MS Suplementação de Micronutrientes (2022).</footer>
+<footer>Respiratório do RN: Tratado de Pediatria SBP · European Consensus on RDS (2022). Sala de parto: Diretrizes SBP 2026 (PRN-SBP). Exantemáticas: Tratado de Pediatria SBP · Guia de Vigilância em Saúde (MS) · AHA Kawasaki. Ferro e vitaminas: SBP Diretriz nº 32 — Anemia ferropriva em lactentes (2026) · SBP Hipovitaminose D · MS Suplementação de Micronutrientes (2022).</footer>
 
 <script>
 const TOPICS=[
@@ -139,18 +139,21 @@ const TOPICS=[
  {id:'ferro-lm',nome:'Leite materno, ferro e vitaminas',cor:'#9fe6c8',
   fluxo:'fluxograma-ferro-vitaminas.png',mapa:'mapa-mental-leite-ferro-vitaminas.png',
   q:[
-   {p:'RN a termo, 3.300 g, em aleitamento materno exclusivo, sem fatores de risco para anemia. Segundo a SBP (2021), como fazer a profilaxia de ferro?',
-    o:['1 mg/kg/dia a partir dos 30 dias de vida','1 mg/kg/dia a partir do 3º mês até 24 meses','1 mg/kg/dia a partir do 6º mês até 24 meses','Não precisa: o leite materno é suficiente até 2 anos'],c:2,
-    e:'Termo, peso adequado, AME até o 6º mês e sem fator de risco: 1 mg/kg/dia de ferro elementar dos 180 dias aos 24 meses. Com fator de risco, começa aos 90 dias.'},
+   {p:'Lactente nascido a termo com 3.300 g, saudável, em aleitamento materno exclusivo. Segundo a diretriz da SBP de 2026, como fazer a profilaxia de ferro?',
+    o:['1 mg/kg/dia a partir dos 30 dias de vida','1 mg/kg/dia do 6º ao 24º mês, sem pausas','10–12,5 mg/dia de ferro elementar em 2 ciclos de 3 meses, começando aos 6 e aos 12 meses','Não precisa: o leite materno é suficiente até 2 anos'],c:2,
+    e:'Novidade de 2026: a SBP adotou a dose fixa do PNSF — 10–12,5 mg/dia dos 6 aos 24 meses, em 2 ciclos de 3 meses (início preferencial aos 6 e aos 12 meses). O “1 mg/kg/dia” é a regra antiga (2021).'},
    {p:'Prematuro de 32 semanas, peso de nascimento 1.400 g. Qual a profilaxia de ferro?',
     o:['2 mg/kg/dia a partir do 6º mês','3 mg/kg/dia a partir de 30 dias por 1 ano, depois 1 mg/kg/dia por mais 1 ano','4 mg/kg/dia a partir de 30 dias por 2 anos','1 mg/kg/dia a partir do 3º mês'],c:1,
-    e:'Prematuro: começa com 30 dias. 1.500–2.500 g: 2 mg/kg · 1.000–1.500 g: 3 mg/kg · <1.000 g: 4 mg/kg, por 1 ano; depois 1 mg/kg/dia por mais 1 ano.'},
+    e:'Prematuro/baixo peso não mudou em 2026: começa com 30 dias. 1.500–2.500 g: 2 mg/kg · 1.000–1.500 g: 3 mg/kg · <1.000 g: 4 mg/kg até 12 meses; de 12 a 24 meses, 1 mg/kg/dia sem interrupção.'},
    {p:'Qual das situações maternas contraindica o aleitamento materno?',
     o:['Hepatite B','Mastite','Infecção por HTLV-1','Tuberculose pulmonar em tratamento'],c:2,
     e:'HIV e HTLV-1/2 contraindicam. Hepatite B não (RN recebe vacina + imunoglobulina); mastite não; TB bacilífera amamenta com máscara e o RN faz isoniazida.'},
    {p:'Lactente de 9 meses com anemia ferropriva começa sulfato ferroso 4 mg/kg/dia. O que se espera no controle em 30–45 dias?',
     o:['Ferritina normal e suspensão do ferro','Aumento dos reticulócitos e da hemoglobina em pelo menos 1 g/dL','Hemoglobina ainda igual, já que a resposta leva 6 meses','Queda do VCM'],c:1,
-    e:'Com 30–45 dias: hemograma + reticulócitos, esperando Hb ≥1 g/dL acima do valor inicial. O tratamento continua até repor os estoques (~6 meses ou até normalizar a ferritina).'},
+    e:'Com 30–45 dias: hemograma, esperando Hb ≥1 g/dL acima do valor inicial. O tratamento continua até normalizar Hb e repor os estoques (3 a 6 meses, controle com Hb, VCM, HCM, RDW e ferritina).'},
+   {p:'Lactente de 12 meses nascido a termo, crescimento e alimentação adequados, fez a profilaxia de ferro. Segundo a SBP 2026, qual a conduta laboratorial?',
+    o:['Hemograma, ferritina e PCR de rotina aos 12 meses','Não pedir exames de rotina','Só ferritina sérica','Hemograma a cada 6 meses até 2 anos'],c:1,
+    e:'Mudou em 2026: lactente saudável não faz rastreio de rotina. Grupo de risco (prematuro, baixo peso, sem profilaxia, dieta pobre em ferro, crescimento alterado): hemograma + ferritina + PCR, de preferência entre 9 e 12 meses.'},
    {p:'Lactente de 2 meses em aleitamento materno exclusivo, em consulta de rotina. Sobre a vitamina D:',
     o:['Desnecessária: o leite materno tem vitamina D suficiente','400 UI/dia desde a 1ª semana até 12 meses','600 UI/dia a partir do 6º mês','Megadose de 100.000 UI aos 6 meses'],c:1,
     e:'O leite materno tem pouca vitamina D. SBP: 400 UI/dia até 12 meses e 600 UI/dia depois, inclusive em AME.'},
