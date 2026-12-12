@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cirurgia Visual — Fluxogramas e Mapas Mentais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf6ef;--card:#fffdf9;--ink:#33302b;--soft:#6e675e;--line:#e8dfd2;
+  --terra:#c0704e;--terra-bg:#f8e6dc;--sage:#7f9a7a;--sage-bg:#e6efe2;
+  --ped:#4a7040;--ped-bg:#eaf3e8;--warn:#b5523b;--warn-bg:#fbe4dd;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Source Sans 3',sans-serif;line-height:1.5}
+header{max-width:1000px;margin:0 auto;padding:36px 20px 8px}
+.back{font-size:.85rem;color:var(--soft);text-decoration:none}
+.back:hover{color:var(--terra)}
+.eyebrow{display:inline-block;margin-top:14px;font-weight:700;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ped);background:var(--ped-bg);padding:5px 12px;border-radius:999px}
+h1{font-family:'Lora',serif;font-size:clamp(1.8rem,4.5vw,2.6rem);line-height:1.1;margin:10px 0 6px}
+h1 em{color:var(--terra)}
+.sub{color:var(--soft)}
+
+/* ---------- balões ---------- */
+.board{max-width:1000px;margin:0 auto;padding:30px 20px 60px;display:grid;grid-template-columns:1fr 1fr;gap:34px 60px}
+@media(max-width:700px){.board{grid-template-columns:1fr;gap:22px}}
+.bal{position:relative;border:0;background:none;cursor:pointer;height:84px;font:400 1.08rem 'Source Sans 3',sans-serif;color:#1f1d1a;transition:transform .15s}
+.bal:nth-child(odd){transform:rotate(-.6deg)}.bal:nth-child(even){transform:rotate(.7deg)}
+.bal:hover{transform:scale(1.04) rotate(0)}
+.bal::before{content:"";position:absolute;inset:0;border-radius:44px;background:var(--c);filter:url(#rough)}
+.bal::after{content:"";position:absolute;inset:4px 8px;border-radius:40px;opacity:.45;mix-blend-mode:screen;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -2.2 1.25'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.bal span{position:relative;z-index:1}
+.bal small{position:absolute;z-index:1;right:22px;bottom:9px;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
+
+/* ---------- janela ---------- */
+.win{position:fixed;inset:0;background:rgba(51,48,43,.45);display:none;z-index:50;padding:18px}
+.win.on{display:block}
+.wbox{background:var(--bg);max-width:1100px;height:100%;margin:0 auto;border-radius:20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.whead{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dot{width:16px;height:16px;border-radius:50%;flex:none}
+.whead h2{font-family:'Lora',serif;font-size:1.35rem;flex:1}
+.x{border:0;background:var(--card);border:1.5px solid var(--line);width:36px;height:36px;border-radius:50%;font-size:1.1rem;cursor:pointer;color:var(--soft)}
+.wtabs{display:flex;gap:6px;padding:10px 18px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 .88rem 'Source Sans 3',sans-serif;padding:7px 14px;border-radius:999px;cursor:pointer}
+.tab.on{background:var(--terra);border-color:var(--terra);color:#fff}
+.wbody{flex:1;overflow:auto;padding:18px}
+.wbody img{width:100%;display:block;border:1px solid var(--line);border-radius:14px;background:#fff}
+.full{display:inline-block;margin-bottom:10px;font-size:.86rem;color:var(--terra)}
+.empty{text-align:center;color:var(--soft);padding:60px 20px}
+.empty b{display:block;font-family:'Lora',serif;font-size:1.25rem;color:var(--ink);margin-bottom:6px}
+
+/* ---------- questões ---------- */
+.score{font-size:.9rem;color:var(--soft);margin-bottom:12px}
+.qq{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.qq .n{font:700 .72rem 'Source Sans 3';letter-spacing:.12em;color:var(--ped);text-transform:uppercase}
+.qq p{margin:4px 0 10px}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;margin:6px 0;font:400 .97rem 'Source Sans 3',sans-serif;color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ped)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--sage);background:var(--sage-bg);font-weight:600}
+.opt.bad{border-color:var(--warn);background:var(--warn-bg)}
+.exp{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;border-left:4px solid var(--terra);background:var(--terra-bg);font-size:.94rem}
+.exp.on{display:block}
+.reset{border:0;background:none;color:var(--terra);font:600 .88rem 'Source Sans 3';cursor:pointer;text-decoration:underline}
+/* ---------- fotos ---------- */
+.fnote{font-size:.88rem;color:var(--soft);margin-bottom:12px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.fcard b{font-family:'Lora',serif;font-size:1.02rem}
+.fcard small{color:var(--soft);font-size:.82rem;line-height:1.3}
+.fslot{border:2px dashed var(--line);border-radius:10px;min-height:150px;display:flex;align-items:center;justify-content:center;color:var(--soft);font-weight:600;cursor:pointer;background:#fff;text-align:center;padding:10px}
+.fslot:hover{border-color:var(--ped);color:var(--ped)}
+.fcard img{border-radius:10px;width:100%;display:block;cursor:zoom-in}
+.frm{align-self:flex-start;border:0;background:none;color:var(--warn);font:600 .82rem 'Source Sans 3';cursor:pointer;text-decoration:underline}
+footer{max-width:1000px;margin:0 auto;padding:0 20px 40px;color:var(--soft);font-size:.82rem}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter></svg>
+
+<header>
+  <a class="back" href="index.html">← Hub de estudos</a><br>
+  <span class="eyebrow">Cirurgia</span>
+  <h1>Cirurgia <em>visual</em></h1>
+  <p class="sub">Toque num balão: abre o fluxograma, o mapa mental, questões no estilo de prova e um espaço para as suas fotos.</p>
+</header>
+
+<div class="board" id="board"></div>
+
+<div class="win" id="win" onclick="if(event.target===this)fechar()">
+  <div class="wbox">
+    <div class="whead"><span class="dot" id="wdot"></span><h2 id="wtit"></h2><button class="x" onclick="fechar()" aria-label="Fechar">✕</button></div>
+    <div class="wtabs" id="wtabs"></div>
+    <div class="wbody" id="wbody"></div>
+  </div>
+</div>
+
+<footer>Massas cervicais: Sabiston Textbook of Surgery · Tratado de Otorrinolaringologia ABORL-CCF · Tratado de Cirurgia Pediátrica (CIPE).</footer>
+
+<script>
+const TOPICS=[
+ {id:'massas',nome:'Massas cervicais',cor:'#9fe6c8',
+  fluxo:'fluxograma-massas-cervicais.png',mapa:'mapa-mental-massas-cervicais.png',
+  fotos:[['Cisto do tireoglosso','linha média, sobe com a língua'],['Cisto branquial','borda anterior do ECM'],['Fístula branquial','orifício na borda anterior do ECM'],['Higroma cístico','triângulo posterior, transilumina'],['Cisto dermoide','submentoniano, não sobe'],['Fibromatose colli','nódulo no ECM + torcicolo'],['Metástase cística (adulto)','nível II, CEC de orofaringe'],['Outra','foto extra']],
+  q:[
+   {p:'Criança de 5 anos com nódulo indolor de 2 cm na linha média do pescoço, logo abaixo do hioide, que se eleva quando ela coloca a língua para fora. Qual a conduta definitiva?',
+    o:['Exérese simples do cisto','USG cervical e cirurgia de Sistrunk','Punção aspirativa e observação','Antibiótico e reavaliação em 3 meses'],c:1,
+    e:'Cisto do ducto tireoglosso. USG antes para confirmar tireoide tópica. A cirurgia de Sistrunk retira o cisto, o trajeto e o corpo do hioide; a exérese simples recidiva.'},
+   {p:'Adolescente de 16 anos com massa cística, móvel e indolor na borda anterior do ECM, terço médio, que aumentou após uma IVAS. Por onde passa o trajeto da fístula, se houver?',
+    o:['Até o conduto auditivo externo, junto ao nervo facial','Entre as carótidas interna e externa até a fossa tonsilar','Até o seio piriforme, à esquerda','Até o forame cego da língua, passando pelo hioide'],c:1,
+    e:'Cisto do 2º arco branquial (~90%). O trajeto passa entre as carótidas interna e externa e abre na fossa tonsilar. 1º arco: conduto auditivo. 3º/4º: seio piriforme. Forame cego: tireoglosso.'},
+   {p:'RN com massa mole, multicística e transiluminável no triângulo posterior do pescoço, presente desde o nascimento. O cariótipo mostra 45,X. Qual o diagnóstico?',
+    o:['Cisto branquial do 2º arco','Higroma cístico (linfangioma)','Hemangioma infantil','Teratoma cervical'],c:1,
+    e:'Higroma cístico: triângulo posterior, mole, multicístico e transiluminável, associado a Turner (45,X), Down e Noonan. Tratamento: escleroterapia (OK-432, bleomicina) ou exérese.'},
+   {p:'Homem de 48 anos, não tabagista, com massa cística lateral no nível II há 2 meses. USG descreve "provável cisto branquial". Qual a conduta?',
+    o:['Exérese do cisto, já que o diagnóstico é benigno','Antibiótico por 14 dias e nova USG','Nasofibrolaringoscopia, PAAF e TC antes de qualquer cirurgia','Observar, pois é congênito'],c:2,
+    e:'Massa cística lateral após os 40 anos é metástase de CEC de orofaringe (HPV) até prova em contrário. Examinar a VADS, PAAF (p16) e TC. Biópsia excisional primeiro piora o prognóstico.'},
+   {p:'Lactente de 3 semanas, nascido de parto pélvico difícil, com nódulo firme no ECM direito. A cabeça inclina para a direita e o queixo roda para a esquerda. Qual a conduta inicial?',
+    o:['Tenotomia do ECM','Fisioterapia e alongamento','Biópsia do nódulo','RX de coluna cervical e órtese'],c:1,
+    e:'Fibromatose colli (torcicolo congênito). A maioria resolve com fisioterapia e alongamento. Cirurgia só se falhar após cerca de 1 ano.'},
+   {p:'Cisto branquial infectado, com celulite ao redor. Qual a melhor conduta?',
+    o:['Incisão e drenagem como tratamento definitivo','Exérese completa imediata','Antibiótico agora e exérese completa depois que a infecção resolver','Escleroterapia com OK-432'],c:2,
+    e:'Tratar a infecção primeiro e operar fora da fase aguda, retirando cisto e trajeto. Só drenar leva à recidiva; operar com infecção aumenta lesão de estruturas e recidiva.'}
+  ]},
+ {id:'trauma',nome:'Trauma · ATLS',cor:'#ffb3df'},
+ {id:'abdome-agudo',nome:'Abdome agudo',cor:'#ffb07a'},
+ {id:'hernias',nome:'Hérnias da parede abdominal',cor:'#ffe48a'},
+ {id:'ped-cir',nome:'Cirurgia pediátrica',cor:'#4fd0e3'},
+ {id:'procto',nome:'Proctologia',cor:'#d4f78f'},
+ {id:'vascular',nome:'Vascular',cor:'#e7c3f3'}
+];
+
+const board=document.getElementById('board');
+TOPICS.forEach(t=>{const b=document.createElement('button');b.className='bal';b.style.setProperty('--c',t.cor);
+  b.innerHTML=`<span>${t.nome}</span>${t.fluxo?'':'<small>em breve</small>'}`;b.onclick=()=>abrir(t.id);board.appendChild(b)});
+
+let atual=null;
+function abrir(id,aba){const t=TOPICS.find(x=>x.id===id);if(!t)return;atual=t;
+  document.getElementById('wtit').textContent=t.nome;document.getElementById('wdot').style.background=t.cor;
+  const tabs=document.getElementById('wtabs');tabs.innerHTML='';
+  ['Fluxograma','Mapa mental','Questões','Fotos'].forEach((n,i)=>{const b=document.createElement('button');b.className='tab';b.textContent=n;b.onclick=()=>aba_(i);tabs.appendChild(b)});
+  document.getElementById('win').classList.add('on');document.body.style.overflow='hidden';
+  if(location.hash!=='#'+id)history.pushState(null,'','#'+id);aba_(aba||0)}
+function fechar(){document.getElementById('win').classList.remove('on');document.body.style.overflow='';if(location.hash)history.pushState(null,'',location.pathname)}
+window.addEventListener('popstate',()=>{const h=location.hash.slice(1);h?abrir(h):document.getElementById('win').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
+
+function aba_(i){const t=atual,body=document.getElementById('wbody');
+  [...document.getElementById('wtabs').children].forEach((b,j)=>b.classList.toggle('on',i===j));body.scrollTop=0;
+  const vazio=`<div class="empty"><b>Ainda em construção</b>Peça à Claude para montar este tema no mesmo formato.</div>`;
+  if(i<2){const src=i===0?t.fluxo:t.mapa;
+    body.innerHTML=src?`<a class="full" href="${src}" target="_blank">Abrir em tamanho real ↗</a>${t.pagina?` · <a class="full" href="${t.pagina}">Página completa do tema ↗</a>`:''}<a href="${src}" target="_blank"><img src="${src}" alt="${t.nome}"${i===0?' style="max-width:820px;margin:0 auto"':''}></a>`:vazio;return}
+  if(!t.q){body.innerHTML=vazio;return}
+  if(i===3){fotos(t,body);return}
+  const key='cirvis-'+t.id;let st={};try{st=JSON.parse(localStorage.getItem(key))||{}}catch(e){}
+  body.innerHTML=`<div class="score" id="sc"></div>`+t.q.map((q,k)=>`<div class="qq"><span class="n">Questão ${k+1}</span><p>${q.p}</p>${q.o.map((o,j)=>`<button class="opt" data-k="${k}" data-j="${j}">${'ABCD'[j]}) ${o}</button>`).join('')}<div class="exp" id="e${k}"></div></div>`).join('')+`<button class="reset" id="rs">Refazer as questões</button>`;
+  const marcar=(k,j,salvar)=>{const q=t.q[k],bs=body.querySelectorAll(`.opt[data-k="${k}"]`);
+    bs.forEach((b,x)=>{b.disabled=true;if(x===q.c)b.classList.add('ok');else if(x===j)b.classList.add('bad')});
+    const ex=document.getElementById('e'+k);ex.innerHTML=(j===q.c?'<b>✓ Certa.</b> ':'<b>✗ Errada</b> — a resposta é '+'ABCD'[q.c]+'. ')+q.e;ex.classList.add('on');
+    if(salvar){st[k]=j;try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}}placar()};
+  const placar=()=>{const r=Object.keys(st).length,a=Object.entries(st).filter(([k,j])=>t.q[k].c===+j).length;
+    document.getElementById('sc').textContent=r?`${a} de ${r} certas · ${t.q.length-r} por responder`:`${t.q.length} questões · toque numa alternativa`};
+  body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>marcar(+b.dataset.k,+b.dataset.j,true));
+  Object.entries(st).forEach(([k,j])=>marcar(+k,+j,false));placar();
+  document.getElementById('rs').onclick=()=>{try{localStorage.removeItem(key)}catch(e){}aba_(2)}}
+
+function fotos(t,body){
+  if(!t.fotos){body.innerHTML='<div class="empty"><b>Ainda em construção</b>Peça à Claude para montar este tema no mesmo formato.</div>';return}
+  const k=j=>'cirvis-foto-'+t.id+'-'+j;
+  body.innerHTML='<p class="fnote">Anexe uma foto característica de cada lesão. Fica salva neste aparelho e navegador.</p><div class="fgrid">'+t.fotos.map(([n,d],j)=>{let src=null;try{src=localStorage.getItem(k(j))}catch(e){}
+    return `<div class="fcard"><b>${n}</b><small>${d}</small>${src?`<img src="${src}" alt="${n}" data-j="${j}"><button class="frm" data-j="${j}">Remover foto</button>`:`<label class="fslot">+ Anexar foto<input type="file" accept="image/*" data-j="${j}" hidden></label>`}</div>`}).join('')+'</div>';
+  body.querySelectorAll('input[type=file]').forEach(inp=>inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();
+    r.onload=()=>{const im=new Image();im.onload=()=>{const m=1000,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*sc;c.height=im.height*sc;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      try{localStorage.setItem(k(inp.dataset.j),c.toDataURL('image/jpeg',.78))}catch(e){alert('Sem espaço para salvar esta foto neste navegador.')}fotos(t,body)};im.src=r.result};r.readAsDataURL(f)});
+  body.querySelectorAll('.frm').forEach(b=>b.onclick=()=>{try{localStorage.removeItem(k(b.dataset.j))}catch(e){}fotos(t,body)});
+  body.querySelectorAll('.fcard img').forEach(im=>im.onclick=()=>{const w=window.open();if(w)w.document.write(`<img src="${im.src}" style="max-width:100%">`)})}
+
+if(location.hash)abrir(location.hash.slice(1));
+</script>
+</body>
+</html>
