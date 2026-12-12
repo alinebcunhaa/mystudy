@@ -98,7 +98,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 20px 40px;color:var(--soft);font
   </div>
 </div>
 
-<footer>Massas cervicais: Sabiston Textbook of Surgery · Tratado de Otorrinolaringologia ABORL-CCF · Tratado de Cirurgia Pediátrica (CIPE).</footer>
+<footer>Sabiston Textbook of Surgery · Tratado de ORL ABORL-CCF · Tratado de Cirurgia Pediátrica (CIPE) · HerniaSurge (2018) · Tokyo Guidelines 2018 · ASGE 2019 · Atlanta revisada.</footer>
 
 <script>
 const TOPICS=[
@@ -127,8 +127,74 @@ const TOPICS=[
   ]},
  {id:'trauma',nome:'Trauma · ATLS',cor:'#ffb3df'},
  {id:'abdome-agudo',nome:'Abdome agudo',cor:'#ffb07a'},
- {id:'hernias',nome:'Hérnias da parede abdominal',cor:'#ffe48a'},
- {id:'ped-cir',nome:'Cirurgia pediátrica',cor:'#4fd0e3'},
+ {id:'hernias',nome:'Hérnias da parede abdominal',cor:'#ffe48a',
+  fluxo:'fluxograma-hernias.png',mapa:'mapa-mental-hernias.png',
+  q:[
+   {p:'Durante a cirurgia, a hérnia sai medialmente aos vasos epigástricos inferiores, pela parede posterior do canal inguinal. Qual o tipo?',
+    o:['Inguinal indireta','Inguinal direta','Femoral','De Spiegel'],c:1,
+    e:'Medial aos vasos epigástricos inferiores = direta, no triângulo de Hesselbach (vasos epigástricos, borda do reto e ligamento inguinal), por fraqueza da fáscia transversalis.'},
+   {p:'Mulher de 72 anos com abaulamento doloroso abaixo do ligamento inguinal, medial à veia femoral. Sobre ela, é correto:',
+    o:['É a hérnia mais comum na mulher','Tem baixo risco de encarceramento','Deve ser operada mesmo se assintomática','Trata-se com Shouldice'],c:2,
+    e:'Hérnia femoral: alto risco de encarcerar → operar sempre (McVay pelo ligamento de Cooper ou laparoscopia). A mais comum na mulher ainda é a inguinal indireta.'},
+   {p:'Hérnia em que só a borda antimesentérica da alça fica presa, podendo estrangular sem causar obstrução intestinal:',
+    o:['Littré','Richter','Amyand','Pantalona'],c:1,
+    e:'Richter: pinçamento parcial da parede (borda antimesentérica) → necrose sem obstrução. Littré = Meckel; Amyand = apêndice no saco inguinal; pantalona = direta + indireta.'},
+   {p:'Pela classificação de Nyhus, hérnia indireta com anel inguinal interno dilatado, sem lesão da parede posterior, é tipo:',
+    o:['I','II','IIIa','IIIc'],c:1,
+    e:'Nyhus: I indireta com anel normal · II indireta com anel dilatado · IIIa direta · IIIb indireta grande/pantalona · IIIc femoral · IV recidivada.'},
+   {p:'Homem de 60 anos com hérnia inguinal irredutível há 10 horas, dor intensa, pele avermelhada, febre e leucocitose. Conduta?',
+    o:['Tentar redução manual sob sedação','Analgesia, gelo e reavaliar em 6 h','Cirurgia de urgência, sem tentar reduzir','Herniorrafia eletiva em 2 semanas'],c:2,
+    e:'Sinais de estrangulamento: não se tenta reduzir (risco de reduzir alça necrosada). Cirurgia de urgência, avaliando a viabilidade da alça.'},
+   {p:'Paciente com recidiva de hérnia inguinal 2 anos após cirurgia de Lichtenstein. Qual a melhor via para a nova correção?',
+    o:['Lichtenstein de novo','Laparoscópica (TEP ou TAPP)','Bassini','Shouldice'],c:1,
+    e:'Recidiva após via anterior → operar por via posterior (laparoscopia), em tecido não manipulado. A laparoscopia também é preferida na hérnia bilateral.'}
+  ]},
+ {id:'ped-cir',nome:'Cirurgia pediátrica',cor:'#4fd0e3',
+  fluxo:'fluxograma-cirurgia-pediatrica.png',mapa:'mapa-mental-cirurgia-pediatrica.png',
+  fotos:[['Dupla bolha','atresia duodenal'],['Saca-rolhas','volvo no EED'],['Sinal do alvo','invaginação na USG'],['Pneumatose','enterocolite necrosante'],['Onfalocele','com membrana'],['Gastrosquise','sem membrana, à direita'],['Outra','foto extra']],
+  q:[
+   {p:'Lactente de 4 semanas com vômitos não biliosos em jato logo após as mamadas, fica com fome depois de vomitar. Há uma "oliva" palpável no epigástrio. Qual distúrbio esperar na gasometria?',
+    o:['Acidose metabólica com hiperpotassemia','Alcalose metabólica hipoclorêmica e hipocalêmica','Acidose metabólica hiperclorêmica','Alcalose respiratória'],c:1,
+    e:'Estenose hipertrófica de piloro: perda de HCl no vômito → alcalose metabólica hipoclorêmica e hipocalêmica, com acidúria paradoxal. Corrigir antes da piloromiotomia.'},
+   {p:'RN de 2 dias, antes bem, começa com vômitos biliosos. Abdome pouco distendido, estável. Qual a conduta mais adequada?',
+    o:['Observar e reintroduzir a dieta em 24 h','Trocar para fórmula hidrolisada','Jejum, SOG e estudo contrastado de esôfago-estômago-duodeno urgente','USG de piloro'],c:2,
+    e:'Vômito bilioso no RN é obstrução distal à ampola até prova em contrário. Má rotação com volvo precisa ser descartada com EED urgente; se confirmada, cirurgia de Ladd.'},
+   {p:'Lactente de 9 meses com crises de choro intenso e encolhe as pernas, alternando com letargia. Evacuou fezes com muco e sangue. USG com sinal do alvo. Está estável, sem peritonite. Conduta?',
+    o:['Laparotomia imediata','Redução hidrostática ou pneumática guiada por imagem','Antibiótico e observação','Colonoscopia'],c:1,
+    e:'Invaginação intestinal estável: redução por enema (ar ou soro). Cirurgia se peritonite, pneumoperitônio, choque ou falha da redução.'},
+   {p:'RN com síndrome de Down apresenta vômitos biliosos nas primeiras horas de vida. Mãe teve polidrâmnio. O RX mostra duas bolhas de ar e ausência de gás distal. Diagnóstico?',
+    o:['Estenose hipertrófica de piloro','Atresia duodenal','Doença de Hirschsprung','Atresia de esôfago sem fístula'],c:1,
+    e:'Dupla bolha (estômago + duodeno) sem gás distal = atresia duodenal, associada à síndrome de Down. Tratamento: duodenoduodenostomia.'},
+   {p:'RN a termo não eliminou mecônio nas primeiras 48 h. Abdome distendido; ao toque retal há saída explosiva de fezes e gases. Qual exame confirma o diagnóstico?',
+    o:['Enema opaco','Manometria anorretal','Biópsia retal','Teste do suor'],c:2,
+    e:'Doença de Hirschsprung: a biópsia retal (ausência de células ganglionares) é o padrão-ouro. Enema mostra zona de transição; manometria, ausência do reflexo inibitório.'},
+   {p:'Criança de 2 anos com sangramento retal volumoso e indolor, sem outros sintomas. Qual exame pedir para a principal hipótese?',
+    o:['Colonoscopia','Cintilografia com tecnécio-99m','Enema opaco','TC de abdome sem contraste'],c:1,
+    e:'Divertículo de Meckel com mucosa gástrica ectópica: a cintilografia com Tc-99m (pertecnetato) capta a mucosa gástrica. Regra dos 2.'}
+  ]},
+ {id:'digestivo',nome:'Cirurgia do aparelho digestivo',cor:'#b9e3a0',
+  fluxo:'fluxograma-litiase-biliar.png',mapa:'mapa-mental-aparelho-digestivo.png',
+  fotos:[['Bico de pássaro','acalasia no esofagograma'],['Grão de café','volvo de sigmoide'],['Pneumoperitônio','úlcera perfurada'],['Aerobilia','íleo biliar'],['Outra','foto extra']],
+  q:[
+   {p:'Mulher de 45 anos com dor no hipocôndrio direito há 48 h, febre, Murphy positivo e leucócitos de 15 mil. USG: parede espessada e cálculos. Sem disfunção orgânica. Conduta?',
+    o:['ATB por 6 semanas e cirurgia eletiva','Colecistectomia videolaparoscópica precoce','Colecistostomia percutânea','CPRE'],c:1,
+    e:'Colecistite aguda Tokyo I/II: colecistectomia precoce, idealmente nas primeiras 72 h. Colecistostomia fica para grau III ou paciente sem condição cirúrgica.'},
+   {p:'Homem de 70 anos com febre, icterícia e dor no hipocôndrio direito, agora confuso e com PA de 80 × 50 mmHg. Conduta?',
+    o:['Colecistectomia de urgência','Ressuscitação, antibiótico e CPRE urgente','ColangioRM e reavaliar','Antibiótico e CPRE eletiva em 7 dias'],c:1,
+    e:'Pêntade de Reynolds = colangite grave: hidratação, ATB e drenagem biliar urgente por CPRE. Colecistectomia depois.'},
+   {p:'Pancreatite aguda biliar leve, com boa evolução. Quando fazer a colecistectomia?',
+    o:['Após 6 semanas','Na mesma internação','Só se houver nova crise','Após 6 meses'],c:1,
+    e:'Pancreatite biliar leve: colecistectomia na mesma internação, para evitar recorrência. Na grave com coleções, adiar até a resolução.'},
+   {p:'Paciente com disfagia progressiva para sólidos e líquidos e regurgitação. Esofagograma com afilamento distal em "bico de pássaro". Exame padrão-ouro para o diagnóstico?',
+    o:['Endoscopia digestiva alta','Manometria esofágica','pHmetria de 24 h','TC de tórax'],c:1,
+    e:'Acalasia: manometria mostra relaxamento incompleto do EEI e aperistalse. EDA serve para excluir pseudoacalasia (neoplasia). Pensar em Chagas no Brasil.'},
+   {p:'Diverticulite com abscesso pélvico de 5 cm na TC, estável hemodinamicamente. Classificação de Hinchey e conduta?',
+    o:['Hinchey I, ATB oral','Hinchey II, ATB + drenagem percutânea','Hinchey III, Hartmann','Hinchey IV, colectomia total'],c:1,
+    e:'Abscesso pélvico/distante = Hinchey II. Abscesso > 3–4 cm → drenagem percutânea + ATB. Peritonite purulenta (III) ou fecal (IV) → cirurgia.'},
+   {p:'Idoso acamado com distensão abdominal e parada de eliminação. RX com alça em "grão de café". Sem sinais de peritonite. Conduta inicial?',
+    o:['Laparotomia imediata','Descompressão endoscópica (retossigmoidoscopia)','Enema baritado terapêutico','Neostigmina e alta'],c:1,
+    e:'Volvo de sigmoide sem sofrimento: descompressão endoscópica e depois sigmoidectomia eletiva (alto risco de recidiva). Sinais de isquemia ou volvo de ceco → cirurgia.'}
+  ]},
  {id:'procto',nome:'Proctologia',cor:'#d4f78f'},
  {id:'vascular',nome:'Vascular',cor:'#e7c3f3'}
 ];
