@@ -173,7 +173,7 @@ const TOPICS=[
     e:'Divertículo de Meckel com mucosa gástrica ectópica: a cintilografia com Tc-99m (pertecnetato) capta a mucosa gástrica. Regra dos 2.'}
   ]},
  {id:'digestivo',nome:'Cirurgia do aparelho digestivo',cor:'#b9e3a0',
-  fluxo:'fluxograma-litiase-biliar.png',mapa:'mapa-mental-aparelho-digestivo.png',
+  fluxo:'fluxograma-litiase-biliar.png',mapa:'mapa-mental-aparelho-digestivo.png',card:'card-biliar.png',
   fotos:[['Bico de pássaro','acalasia no esofagograma'],['Grão de café','volvo de sigmoide'],['Pneumoperitônio','úlcera perfurada'],['Aerobilia','íleo biliar'],['Outra','foto extra']],
   q:[
    {p:'Mulher de 45 anos com dor no hipocôndrio direito há 48 h, febre, Murphy positivo e leucócitos de 15 mil. USG: parede espessada e cálculos. Sem disfunção orgânica. Conduta?',
@@ -207,7 +207,7 @@ let atual=null;
 function abrir(id,aba){const t=TOPICS.find(x=>x.id===id);if(!t)return;atual=t;
   document.getElementById('wtit').textContent=t.nome;document.getElementById('wdot').style.background=t.cor;
   const tabs=document.getElementById('wtabs');tabs.innerHTML='';
-  ['Fluxograma','Mapa mental','Questões','Fotos'].forEach((n,i)=>{const b=document.createElement('button');b.className='tab';b.textContent=n;b.onclick=()=>aba_(i);tabs.appendChild(b)});
+  ['Fluxograma','Mapa mental','Questões','Fotos'].concat(t.card?['Card']:[]).forEach((n,i)=>{const b=document.createElement('button');b.className='tab';b.textContent=n;b.onclick=()=>aba_(i);tabs.appendChild(b)});
   document.getElementById('win').classList.add('on');document.body.style.overflow='hidden';
   if(location.hash!=='#'+id)history.pushState(null,'','#'+id);aba_(aba||0)}
 function fechar(){document.getElementById('win').classList.remove('on');document.body.style.overflow='';if(location.hash)history.pushState(null,'',location.pathname)}
@@ -217,6 +217,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
 function aba_(i){const t=atual,body=document.getElementById('wbody');
   [...document.getElementById('wtabs').children].forEach((b,j)=>b.classList.toggle('on',i===j));body.scrollTop=0;
   const vazio=`<div class="empty"><b>Ainda em construção</b>Peça à Claude para montar este tema no mesmo formato.</div>`;
+  if(i===4){body.innerHTML=`<a class="full" href="${t.card}" target="_blank">Abrir em tamanho real ↗</a><a href="${t.card}" target="_blank"><img src="${t.card}" alt="Card ${t.nome}"></a>`;return}
   if(i<2){const src=i===0?t.fluxo:t.mapa;
     body.innerHTML=src?`<a class="full" href="${src}" target="_blank">Abrir em tamanho real ↗</a>${t.pagina?` · <a class="full" href="${t.pagina}">Página completa do tema ↗</a>`:''}<a href="${src}" target="_blank"><img src="${src}" alt="${t.nome}"${i===0?' style="max-width:820px;margin:0 auto"':''}></a>`:vazio;return}
   if(!t.q){body.innerHTML=vazio;return}
