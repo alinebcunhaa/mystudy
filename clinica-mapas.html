@@ -98,7 +98,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 20px 40px;color:var(--soft);font
   </div>
 </div>
 
-<footer>Surviving Sepsis Campaign 2021 · ESC/AHA (insuficiência cardíaca e choque cardiogênico) · SOAP II · IABP-SHOCK II · Harrison.</footer>
+<footer>Surviving Sepsis Campaign 2021 · ESC/AHA (insuficiência cardíaca e choque cardiogênico) · SOAP II · IABP-SHOCK II · Diretriz Brasileira de IC 2026 · ACC/AHA 2025 e ESC 2023 (SCA) · BTS 2023 (pleura) · ESE/ERA 2014 (sódio) · Harrison.</footer>
 
 <script>
 const TOPICS=[
@@ -126,16 +126,61 @@ const TOPICS=[
   ]},
  {id:'anemias',nome:'Anemias: lendo o laboratório',cor:'#ffb3b3',card:'card-anemias-laboratorio.png'},
  {id:'anticoagulantes',nome:'Anticoagulantes e HIT',cor:'#c9b8f0',card:'card-anticoagulantes.png'},
- {id:'acido-base',nome:'Distúrbios ácido-base',cor:'#9fe6c8'},
- {id:'sodio',nome:'Hiponatremia e sódio',cor:'#4fd0e3'},
- {id:'derrame',nome:'Derrame pleural',cor:'#ffe48a'},
- {id:'sca',nome:'Síndrome coronariana aguda',cor:'#ffb3df'},
- {id:'ic',nome:'Insuficiência cardíaca',cor:'#e7c3f3'}
+ {id:'acido-base',nome:'Distúrbios ácido-base',cor:'#9fe6c8',
+  fluxo:'fluxograma-acido-base.png',mapa:'mapa-mental-acido-base.png',
+  q:[
+   {"p": "Homem, 25 anos, DM1. pH 7,05; HCO₃ 8; pCO₂ 30; Na 136; Cl 100. Qual a interpretação correta?", "o": ["Acidose metabólica de AG alto com compensação adequada", "Acidose metabólica de AG alto + acidose respiratória", "Acidose metabólica hiperclorêmica + alcalose respiratória", "Acidose respiratória aguda isolada"], "c": 1, "e": "AG = 136 − 108 = 28 (alto). Winter: 1,5 × 8 + 8 = 20 (± 2). A pCO₂ de 30 está acima do esperado: há acidose respiratória associada. É sinal de fadiga, e paciente grave."},
+   {"p": "Paciente com diarreia aquosa volumosa há 3 dias. pH 7,28; HCO₃ 14; Na 138; Cl 114. Qual o distúrbio?", "o": ["Acidose metabólica com AG alto", "Alcalose metabólica hipoclorêmica", "Acidose respiratória crônica", "Acidose metabólica com AG normal"], "c": 3, "e": "AG = 138 − 128 = 10 (normal). Perda intestinal de HCO₃ com aumento do cloro = acidose hiperclorêmica. Na diarreia, o AG urinário é negativo."},
+   {"p": "Mulher de 64 anos, diabética, creatinina 1,5, em uso de enalapril. K 6,1; HCO₃ 17; AG 10. Qual o diagnóstico mais provável?", "o": ["ATR tipo 1", "ATR tipo 2", "ATR tipo 4", "Acidose urêmica"], "c": 2, "e": "Acidose de AG normal com potássio ALTO em diabética com DRC leve e IECA = ATR tipo 4 (hipoaldosteronismo hiporreninêmico). Tipos 1 e 2 cursam com potássio baixo."},
+   {"p": "Paciente com vômitos de repetição por estenose pilórica. pH 7,52; HCO₃ 38; cloro urinário 8. Conduta inicial?", "o": ["Espironolactona", "SF 0,9% com reposição de KCl", "Acetazolamida isolada", "Bicarbonato de sódio"], "c": 1, "e": "Cloro urinário < 20 = alcalose responsiva a cloreto. O tratamento é repor volume, cloro e potássio. Espironolactona é para as formas com excesso de mineralocorticoide (cloro alto)."},
+   {"p": "Cirrótico séptico, albumina 2,0 g/dL. Na 135, Cl 105, HCO₃ 18. Sobre o ânion gap, assinale a correta:", "o": ["O AG é 12 e exclui acidose lática", "O AG corrigido é 17 e sugere acidose de AG alto", "A albumina não interfere no AG", "O AG corrigido é 7"], "c": 1, "e": "AG = 135 − 123 = 12. Corrigido: 12 + 2,5 × (4 − 2) = 17. A hipoalbuminemia mascara o AG alto: pedir lactato."},
+   {"p": "Jovem com zumbido, taquipneia e confusão após ingestão de comprimidos. pH 7,44; pCO₂ 20; HCO₃ 13; AG 22. Qual a intoxicação mais provável?", "o": ["Benzodiazepínico", "Paracetamol", "Metanol", "Salicilato"], "c": 3, "e": "pH quase normal com tudo alterado = distúrbio misto. Alcalose respiratória + acidose de AG alto + zumbido = salicilato (AAS). pH normal não exclui distúrbio."}
+  ]},
+ {id:'sodio',nome:'Hiponatremia e sódio',cor:'#4fd0e3',
+  fluxo:'fluxograma-sodio.png',mapa:'mapa-mental-sodio.png',
+  q:[
+   {"p": "Mulher, 72 anos, iniciou hidroclorotiazida há 2 semanas. Chega em crise convulsiva, Na 108. Qual a conduta imediata?", "o": ["SF 0,9% 1.000 mL em 1 hora", "Restrição hídrica de 800 mL/dia", "NaCl 3% 100–150 mL em bolus", "Tolvaptana via oral"], "c": 2, "e": "Hiponatremia com sintoma grave = NaCl 3% em bolus, repetindo até 3 vezes, para subir 4–6 mEq/L. Respeitar depois o limite de 24 h e suspender o tiazídico."},
+   {"p": "Homem, 65 anos, tabagista, massa pulmonar central. Euvolêmico, Na 122, Osm urinária 480, Na urinário 62, TSH e cortisol normais. Assintomático. Conduta inicial?", "o": ["SF 0,9% 2 L/dia", "Restrição hídrica", "NaCl 3% em bolus", "Fludrocortisona"], "c": 1, "e": "SIADH, provavelmente por carcinoma de pequenas células. Sem sintoma grave: restrição hídrica. O SF 0,9% pode piorar, porque o rim elimina o sal e retém a água."},
+   {"p": "Etilista desnutrido, Na 104, K 2,6. Após 24 h de tratamento o sódio está em 119. Qual a melhor conduta?", "o": ["Manter, pois a meta é 125 em 24 h", "Suspender tudo e apenas observar", "Aumentar a infusão de NaCl 3%", "SG 5% e desmopressina para baixar o sódio"], "c": 3, "e": "Subiu 15 em 24 h num paciente de altíssimo risco de desmielinização (limite de 8). Deve-se rebaixar ativamente com água livre e desmopressina."},
+   {"p": "Paciente com HSA no 6º dia: Na 124, PVC baixa, taquicardia, mucosas secas, Na urinário 95, débito urinário alto. Diagnóstico e conduta?", "o": ["Síndrome perdedora de sal; repor volume e sódio", "SIADH; restrição hídrica", "Diabetes insípido; desmopressina", "Polidipsia; restrição hídrica"], "c": 0, "e": "O que separa as duas é a volemia: hipovolêmico = perdedora de sal, e se repõe salina. Restringir água na HSA aumenta o risco de isquemia por vasoespasmo."},
+   {"p": "DM2 com glicemia de 600 mg/dL e Na medido de 130. Qual o sódio corrigido (fator 1,6)?", "o": ["122", "130", "138", "146"], "c": 2, "e": "500 acima de 100 → 5 × 1,6 = 8. Na corrigido = 138. A glicose puxa água para o plasma e dilui o sódio. Alguns autores usam fator 2,4 com glicemia acima de 400."},
+   {"p": "Paciente em uso crônico de lítio, poliúria de 6 L/dia, Na 149, Osm urinária 120. Após desmopressina, Osm urinária 130. Diagnóstico?", "o": ["Diabetes insípido central", "Diabetes insípido nefrogênico", "Polidipsia primária", "SIADH"], "c": 1, "e": "Urina diluída com sódio alto = diabetes insípido. Sem resposta à desmopressina = nefrogênico (lítio é a causa clássica). Na polidipsia primária, o sódio tende a ser baixo."}
+  ]},
+ {id:'derrame',nome:'Derrame pleural',cor:'#ffe48a',
+  fluxo:'fluxograma-derrame-pleural.png',mapa:'mapa-mental-derrame-pleural.png',
+  q:[
+   {"p": "Homem, 50 anos, pneumonia em tratamento, mantém febre. Líquido pleural: citrino, pH 7,08, glicose 32, LDH 1.850, Gram negativo. Conduta?", "o": ["Trocar o antibiótico e observar", "Drenagem torácica + antibiótico", "Toracocentese de alívio diária", "Pleurodese com talco"], "c": 1, "e": "pH ≤ 7,20 = derrame parapneumônico complicado. Drena mesmo com Gram negativo e sem pus. Antibiótico sozinho não resolve."},
+   {"p": "Paciente com IC em furosemida há 5 dias. Relação de proteína pleura/soro 0,53, LDH 0,5; albumina sérica 3,8 e pleural 2,2. Interpretação?", "o": ["Exsudato; investigar neoplasia", "Transudato alterado pelo diurético", "Quilotórax", "Empiema inicial"], "c": 1, "e": "Light deu exsudato por um critério, mas o gradiente de albumina é 1,6 (> 1,2). É transudato concentrado pelo diurético."},
+   {"p": "Jovem de 22 anos, febre vespertina e dor pleurítica há 3 semanas. Líquido amarelo, 90% de linfócitos, ADA 78, células mesoteliais 1%. Melhor conduta?", "o": ["Ceftriaxona + drenagem", "Corticoide isolado", "Esquema RIPE", "Aguardar a cultura para tratar"], "c": 2, "e": "Exsudato linfocítico, ADA alta e poucas células mesoteliais em jovem, no Brasil, permitem tratar tuberculose pleural. BAAR e cultura do líquido têm baixo rendimento; a biópsia pleural é o exame mais sensível."},
+   {"p": "Empiema drenado há 3 dias com antibiótico adequado. Persiste febre, e a USG mostra múltiplos septos. Próximo passo?", "o": ["Retirar o dreno", "Fibrinolítico + DNase intrapleural ou VATS", "Pleurodese química", "Corticoide sistêmico"], "c": 1, "e": "Falha da drenagem com loculações: tPA + DNase (a associação, não o fibrinolítico isolado) ou videotoracoscopia. Decorticação fica para a fase organizada."},
+   {"p": "Após esofagectomia, o dreno passa a ter líquido leitoso. Triglicérides do líquido: 340 mg/dL. Diagnóstico?", "o": ["Empiema", "Pseudoquilotórax", "Fístula esofágica", "Quilotórax"], "c": 3, "e": "Triglicérides > 110 = quilotórax, por lesão do ducto torácico. No pseudoquilotórax o que sobe é o colesterol, em derrame crônico."},
+   {"p": "Sobre os critérios de Light, assinale a correta:", "o": ["São necessários os três para definir exsudato", "LDH pleural acima de 2/3 do limite superior do soro define exsudato", "São mais específicos que sensíveis para exsudato", "Proteína pleura/soro > 0,3 define exsudato"], "c": 1, "e": "Basta um critério. Eles são muito sensíveis e pouco específicos: classificam parte dos transudatos como exsudatos, sobretudo com diurético."}
+  ]},
+ {id:'sca',nome:'Síndrome coronariana aguda',cor:'#ffb3df',
+  fluxo:'fluxograma-sca.png',mapa:'mapa-mental-sca.png',
+  q:[
+   {"p": "Homem, 58 anos, dor torácica há 2 h, supra de ST em V1–V4. O hospital não tem hemodinâmica; o tempo até a ICP seria de 180 min. Sem contraindicações. Conduta?", "o": ["Transferir para ICP primária", "Fibrinólise em até 30 min e transferir", "Heparina e cateterismo em 24 h", "Aguardar a troponina"], "c": 1, "e": "Se a ICP não sai em até 120 min do diagnóstico, faz-se fibrinólise (sintoma < 12 h) e transfere: cateterismo em 2–24 h, ou resgate imediato se falhar. Supra não espera troponina."},
+   {"p": "Após tenecteplase, aos 90 min o paciente mantém dor e o supra caiu 20%. Próximo passo?", "o": ["Repetir o fibrinolítico", "Cateterismo em 24 h", "Nitroglicerina e observar", "ICP de resgate imediata"], "c": 3, "e": "Queda do ST menor que 50% em 60–90 min = falha da reperfusão. ICP de resgate imediata. Não se repete o trombolítico."},
+   {"p": "IAM sem supra. Paciente teve AIT há 2 anos e fará ICP. Qual droga é contraindicada?", "o": ["Ticagrelor", "Clopidogrel", "Prasugrel", "AAS"], "c": 2, "e": "Prasugrel é contraindicado com AVC ou AIT prévio (mais sangramento intracraniano). Cautela também com ≥ 75 anos e < 60 kg."},
+   {"p": "IAM sem supra, troponina positiva. Mantém dor apesar do tratamento e surge edema agudo de pulmão. Quando fazer o cateterismo?", "o": ["Em até 2 horas", "Em até 24 horas", "Em até 72 horas", "Após teste ergométrico"], "c": 0, "e": "Dor refratária e IC aguda = muito alto risco: estratégia invasiva imediata, em até 2 h. O GRACE > 140 num paciente estável é que dá o prazo de 24 h."},
+   {"p": "Quarto dia de IAM inferior: dispneia súbita, edema agudo de pulmão e hipotensão, com sopro sistólico discreto. Diagnóstico mais provável?", "o": ["Comunicação interventricular", "Ruptura de músculo papilar", "Pericardite de Dressler", "Aneurisma de VE"], "c": 1, "e": "EAP súbito no IAM inferior = ruptura do papilar posteromedial (irrigação única), com insuficiência mitral aguda; o sopro pode ser discreto. CIV costuma ter sopro rude com frêmito. Eco e cirurgia de urgência."},
+   {"p": "Dor torácica há 1 h. ECG: infra de ST de V1 a V3 com R amplo e T positiva. Qual a conduta mais adequada?", "o": ["Tratar como IAM sem supra de baixo risco", "Solicitar teste ergométrico", "Registrar V7–V9 e tratar como IAM com supra se confirmado", "Repetir o ECG em 6 h"], "c": 2, "e": "Infra em V1–V3 com R alto e T positiva é a imagem em espelho do IAM posterior. V7–V9 com supra ≥ 0,5 mm confirma: reperfusão imediata."}
+  ]},
+ {id:'ic',nome:'Insuficiência cardíaca',cor:'#e7c3f3',
+  fluxo:'fluxograma-insuficiencia-cardiaca.png',mapa:'mapa-mental-insuficiencia-cardiaca.png',
+  q:[
+   {"p": "Homem, 60 anos, IC com FE de 30%, NYHA II, sem diabetes, em uso de enalapril, carvedilol e espironolactona. Qual droga acrescentar para reduzir mortalidade?", "o": ["Digoxina", "Furosemida", "Dapagliflozina", "Anlodipino"], "c": 2, "e": "Falta o 4º pilar: iSGLT2, com ou sem diabetes. Furosemida e digoxina não reduzem mortalidade; anlodipino é neutro."},
+   {"p": "Paciente em uso de enalapril terá a droga trocada por sacubitril-valsartana. Qual o cuidado?", "o": ["Nenhum, a troca é imediata", "Suspender o enalapril 36 h antes", "Associar os dois por 1 semana", "Suspender o betabloqueador"], "c": 1, "e": "IECA + sacubitril acumula bradicinina → angioedema. Intervalo de 36 h. Vindo de BRA, a troca é direta."},
+   {"p": "IC com FE de 25%, dispneia de repouso, estertores, edema, extremidades quentes, PA 165 × 100. Perfil e conduta?", "o": ["Perfil C; dobutamina", "Perfil L; volume", "Perfil B; furosemida + vasodilatador IV", "Perfil A; ajustar medicação oral"], "c": 2, "e": "Quente (bem perfundido) e úmido (congesto) = perfil B. Com PA alta: diurético de alça + vasodilatador. Inotrópico só se houver baixa perfusão."},
+   {"p": "Pela Diretriz Brasileira de IC de 2026, um paciente sintomático com FE de 45% é classificado como:", "o": ["IC com FE reduzida", "IC com FE levemente reduzida", "IC com FE preservada", "Não tem IC"], "c": 0, "e": "A SBC 2026 eliminou a faixa \"levemente reduzida\": abaixo de 50% é ICFEr. Atenção à banca: provas baseadas em documentos anteriores chamam 41–49% de levemente reduzida."},
+   {"p": "Mulher, 70 anos, obesa, hipertensa, dispneia aos esforços, FE de 62%, NT-proBNP elevado. K 4,3 e TFG 60. Qual tratamento tem melhor evidência para reduzir internação por IC?", "o": ["Empagliflozina", "Verapamil", "Digoxina", "Ivabradina"], "c": 0, "e": "ICFEp: iSGLT2 é a base; ARM (espironolactona ou finerenona) também entra com K < 5 e TFG > 25. Não se recomenda bradicardizar (FC < 70) de rotina em ritmo sinusal."},
+   {"p": "IC isquêmica, FE de 28% após 4 meses de tratamento otimizado, NYHA III, ritmo sinusal, BRE com QRS de 160 ms. Qual a conduta?", "o": ["Apenas CDI", "Marca-passo unicameral", "Ablação por cateter", "Ressincronizador com CDI"], "c": 3, "e": "FE ≤ 35% apesar do tratamento ótimo indica CDI (prevenção primária). Com BRE e QRS ≥ 150 ms, indica também ressincronização: CDI + TRC."}
+  ]}
 ];
 
 const board=document.getElementById('board');
 TOPICS.forEach(t=>{const b=document.createElement('button');b.className='bal';b.style.setProperty('--c',t.cor);
-  b.innerHTML=`<span>${t.nome}</span>${t.fluxo?'':'<small>em breve</small>'}`;b.onclick=()=>abrir(t.id);board.appendChild(b)});
+  b.innerHTML=`<span>${t.nome}</span>${t.fluxo||t.card?'':'<small>em breve</small>'}`;b.onclick=()=>abrir(t.id);board.appendChild(b)});
 
 let atual=null;
 function abrir(id,aba){const t=TOPICS.find(x=>x.id===id);if(!t)return;atual=t;
