@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atualizações · Como era e como ficou</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--cream:#faf6ef;--paper:#fffdf9;--ink:#2f2a26;--muted:#746a61;--line:#ece3d6;--terra:#a9523a;--sage:#4f6f51;--sage-soft:#e4ede2}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:'Source Sans 3',system-ui,sans-serif;font-size:16px;line-height:1.45}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+  a.back{color:var(--muted);text-decoration:none;font-size:14px}
+  h1{font-family:'Lora',serif;font-weight:600;font-size:28px;margin:10px 0 2px}
+  .sub{color:var(--muted);font-size:15px;margin-bottom:22px}
+  .aviso{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:22px}
+  article{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+  h2{font-family:'Lora',serif;font-weight:600;font-size:19px;margin:0 0 12px}
+  h2 span{font-family:'Source Sans 3',sans-serif;font-size:13px;font-weight:600;color:var(--muted);margin-left:6px}
+  .par{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .par>div{border-radius:10px;padding:11px 14px;border:1px solid var(--line)}
+  .par .fica{background:var(--sage-soft);border-color:transparent}
+  .rot{font-size:13px;font-weight:700;margin-bottom:4px}
+  .era .rot{color:var(--terra)} .fica .rot{color:var(--sage)}
+  .era p{color:var(--muted)}
+  p{margin:0 0 4px}
+  .fonte{font-size:13px;color:var(--muted);margin-top:10px}
+  .fonte a{color:inherit}
+  @media(max-width:600px){.par{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← voltar</a>
+  <h1>Atualizações</h1>
+  <div class="sub">Como era, como ficou e de onde veio</div>
+  <div class="aviso"><b>Prova antiga</b> pode cobrar a regra da época. Olhe o ano antes de brigar com o gabarito.</div>
+  <main id="lista"></main>
+</div>
+<script>
+// Para incluir uma atualização: copie um bloco e cole no topo da lista.
+const ATUALIZACOES = [
+ {tema:"Rotavírus: limite de idade", area:"Pediatria",
+  era:["1ª dose: até 3 meses e 15 dias","2ª dose: até 7 meses e 29 dias","4 meses sem dose: não vacinar"],
+  fica:["1ª dose: até <b>11 meses e 29 dias</b>","2ª dose: até <b>23 meses e 29 dias</b>","4 meses sem dose: <b>pode vacinar</b>"],
+  fonte:"Ministério da Saúde, Nota Técnica 193/2024", link:"https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/r/rotavirus/notas-tecnicas/nota-tecnica-no-193-2024-2013-cgici-dpni-svsa-ms"},
+ {tema:"Vacina HPV: número de doses", area:"Preventiva",
+  era:["2 doses: meninas 9-14 e meninos 11-14 anos","3 doses: 15 anos ou mais e imunossuprimidos"],
+  fica:["<b>Dose única</b>: meninas e meninos de 9 a 14 anos","3 doses: imunossuprimidos (9 a 45) e usuários de PrEP (15 a 45)","Violência sexual: 2 doses (9 a 14) ou 3 doses (15 a 45)"],
+  fonte:"Secretaria Municipal da Saúde de São Paulo", link:"https://prefeitura.sp.gov.br/web/saude/w/vigilancia_em_saude/vacinacao/368984"},
+ {tema:"Rastreamento do colo do útero", area:"GO",
+  era:["Papanicolau, 25 a 64 anos","Anual; após 2 negativos, a cada 3 anos"],
+  fica:["<b>DNA-HPV</b>, 25 a 64 anos","Negativo: repetir em <b>5 anos</b>","HPV 16 ou 18: <b>colposcopia direto</b>","Outros tipos oncogênicos: citologia antes","Sem o teste na região: segue a regra antiga"],
+  fonte:"INCA, Diretrizes Brasileiras 2025", link:"https://ninho.inca.gov.br/jspui/bitstream/123456789/17858/3/Diretrizes%20para%20o%20Rastreamento%20do%20c%c3%a2ncer%20do%20colo%20do%20%c3%batero_2025_completo.pdf"},
+ {tema:"Hanseníase: tratamento", area:"Clínica",
+  era:["Paucibacilar: rifampicina + dapsona, 6 meses","Multibacilar: + clofazimina, 12 meses"],
+  fica:["<b>Mesmos 3 remédios nos dois</b>: rifampicina + dapsona + clofazimina","Paucibacilar (1 a 5 lesões e baciloscopia negativa): 6 meses","Multibacilar (mais de 5 lesões ou baciloscopia positiva): 12 meses"],
+  fonte:"Ministério da Saúde, tratamento da hanseníase", link:"https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/h/hanseniase/tratamento"},
+ {tema:"Pneumotórax hipertensivo: onde puncionar", area:"Cirurgia",
+  era:["2º espaço intercostal, linha hemiclavicular"],
+  fica:["<b>Adulto: 5º espaço</b>, anterior à linha axilar média","Criança: 2º espaço, linha hemiclavicular"],
+  fonte:"ATLS 11 (consultado por portais médicos, não no livro)"},
+ {tema:"Insuficiência cardíaca: corte e tratamento", area:"Clínica",
+  era:["ICFEr: FE abaixo de 40%. IECA/BRA + betabloqueador + espironolactona","ICFEp: só controle de sintomas"],
+  fica:["ICFEr: <b>FE abaixo de 50%</b>. INRA (ou IECA/BRA) + betabloqueador + espironolactona + <b>iSGLT2</b>","ICFEp: <b>iSGLT2</b> (reduz morte cardiovascular ou piora da IC), + diurético se congestão"],
+  fonte:"Diretriz brasileira de IC 2026 (consultada por portais médicos, não no original)"},
+];
+const ps=l=>l.map(x=>`<p>${x}</p>`).join("");
+document.getElementById("lista").innerHTML=ATUALIZACOES.map(a=>`<article><h2>${a.tema}<span>${a.area}</span></h2>
+<div class="par"><div class="era"><div class="rot">Como era</div>${ps(a.era)}</div><div class="fica"><div class="rot">Como ficou</div>${ps(a.fica)}</div></div>
+<div class="fonte">Fonte: ${a.link?`<a href="${a.link}" target="_blank" rel="noopener">${a.fonte}</a>`:a.fonte}</div></article>`).join("");
+</script>
+</body>
+</html>
