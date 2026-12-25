@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receitas de Plantão</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#faf6f0;--paper:#fffdfa;--ink:#3a3230;--muted:#6b625d;--line:#e3d9c9;--terra:#a5573f;--terra-soft:#f7e6df;--sage:#566b4b;--sage-soft:#eaf0e4;--gold:#7d5c14;--gold-soft:#fbf1d9;--blue:#3c647c;--blue-soft:#e6eff4;--lilac:#6b5291;--lilac-soft:#f1ebf8}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:var(--cream);color:var(--ink);font:16px/1.5 'Source Sans 3',sans-serif;padding:20px 16px 90px}
+.wrap{max-width:720px;margin:auto}
+h1,h2{font-family:'Lora',serif;line-height:1.25}
+h1{font-size:27px;color:var(--terra)}
+.sub{color:var(--muted);margin-bottom:16px}
+.back{color:var(--muted);text-decoration:none;display:inline-block;padding:6px 0;margin-bottom:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#q{width:100%;font:inherit;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);margin-bottom:14px}
+.item{width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.item b{font-family:'Lora',serif;font-size:18px;display:block}
+.item small,.meta{color:var(--muted);font-size:14px}
+.pill{font-size:13px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--gold-soft);color:var(--gold);white-space:nowrap}
+.pill.ok{background:var(--sage-soft);color:var(--sage)}
+.meta{margin:4px 0 14px}
+.filtros{margin-bottom:14px}
+.filtros p{font-size:14px;color:var(--muted);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:22px;padding:8px 14px;font-size:15px;min-height:42px}
+.chip[aria-pressed=true]{background:var(--terra);border-color:var(--terra);color:#fff;font-weight:600}
+section{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+section>h2{font-size:17px;padding:10px 16px}
+.c{padding:12px 16px 14px}
+.antes>h2{background:var(--gold-soft);color:var(--gold)}
+.rec>h2{background:var(--sage);color:#fff}
+.rec{border-color:var(--sage)}
+.opc>h2{background:var(--sage-soft);color:var(--sage)}
+.uni>h2{background:var(--blue-soft);color:var(--blue)}
+.seg>h2{background:var(--terra-soft);color:var(--terra)}
+.enc>h2{background:var(--lilac-soft);color:var(--lilac)}
+ul{padding-left:20px}li{margin-bottom:5px}
+ol{list-style:none;padding:0}
+.med{padding:9px 0;border-bottom:1px solid var(--line)}
+.med:last-child{border:0}
+.med .n{display:flex;justify-content:space-between;gap:12px;font-weight:700}
+.med .n span{font-weight:400;color:var(--muted);white-space:nowrap;font-size:15px}
+.med.fora{color:var(--muted)}
+.med.fora .n b,.med.fora .p{text-decoration:line-through}
+.al{display:block;font-size:15px;font-weight:600;color:var(--terra);margin-top:2px}
+h3{font-size:15px;margin:12px 0 4px;color:var(--sage)}
+h3.r{color:var(--terra)}
+.copy{width:100%;border:0;border-radius:11px;padding:13px;margin-top:12px;font-weight:700;background:var(--sage);color:#fff}
+.copy.b{background:var(--blue)}
+.copy.l{background:none;border:1px solid var(--line);color:var(--ink);font-weight:600}
+.vazio{color:var(--terra);font-weight:600;padding:8px 0}
+details{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;padding:0 16px}
+summary{cursor:pointer;font-family:'Lora',serif;font-weight:600;font-size:17px;padding:12px 0}
+details .c{padding:0 0 14px}
+.mec{border:0;background:none;padding:0;margin:0}.mec summary{font:600 15px "Source Sans 3",sans-serif;color:var(--blue);padding:8px 0 4px}.mec p{background:var(--blue-soft);border-radius:10px;padding:9px 12px;font-size:15px}
+.fonte{font-size:14px;color:var(--muted)}.fonte a{color:inherit}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:24px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <main id="lista">
+  <a class="back" href="index.html">← voltar</a>
+  <h1>Receitas de Plantão</h1>
+  <p class="sub">Adultos. Busque pelo sintoma ou pelo diagnóstico.</p>
+  <input id="q" type="search" placeholder="Ex.: ardência, pedra, enxaqueca" aria-label="Buscar ficha">
+  <div id="itens"></div>
+ </main>
+ <main id="ficha" hidden></main>
+</div>
+<div id="toast" role="status"></div>
+<script>
+// Receita própria da Aline: minha:true (aparece com ★). quando = em que caso usar.
+// CONTEXTOS do paciente. Zeram sempre que uma ficha é aberta.
+const CTX={gest:"Gestante",lact:"Amamentando",renal:"Doença renal",aine:"Não pode AINE",dip:"Alergia a dipirona",cv:"Doença cardiovascular",pen:"Alergia a penicilina"};
+// Remédio: n nome · q quantidade · p posologia · fora {contexto: motivo} sai da receita · av {contexto: aviso} · chave: sem o 1º remédio, a receita não pode ser copiada · so [contextos] só aparece neles · troca {contexto: dose ajustada}
+const DIP_FORA={gest:"Evitar na gestação",lact:"Bula: não amamentar até 48 h após o uso",dip:"Alergia"};
+const AINE_FORA={gest:"Evitar AINE na gestação, sobretudo a partir de 20 semanas",renal:"Evitar AINE",aine:"Contraindicado"};
+const AINE_DIP="Se foi anafilaxia ou broncoespasmo, evitar AINE também";
+const METO_AV={renal:"Dose pela metade (ClCr abaixo de 60)",lact:"Passa para o leite: menor tempo possível"};
+const PARA_CASA={n:"Paracetamol 750 mg",q:"12 comprimidos",p:"Tomar 1 comprimido, via oral, até de 6/6h, se dor. Máximo 4 por dia.",so:["gest","lact","dip"]};
+const PARA_PS={n:"Paracetamol 750 mg",q:"1 comprimido",p:"VO, dose única.",so:["gest","lact","dip"]};
+
+const DIP_CASA={n:"Dipirona 500 mg",q:"20 comprimidos",p:"Tomar 1 a 2 comprimidos, via oral, até de 6/6h, se dor.",fora:DIP_FORA};
+const METO_CASA={n:"Metoclopramida 10 mg",q:"9 comprimidos",p:"Tomar 1 comprimido, via oral, até de 8/8h, se náusea, por no máximo 3 dias.",av:METO_AV,troca:{renal:{q:"5 comprimidos",p:"Tomar meio comprimido, via oral, até de 8/8h, se náusea, por no máximo 3 dias."}}};
+const NAPROXENO={n:"Naproxeno sódico 550 mg",q:"6 comprimidos",p:"Tomar 1 comprimido, via oral, até de 12/12h, se dor, com alimento, por no máximo 3 dias.",fora:AINE_FORA,av:{dip:AINE_DIP,cv:"AINE de menor risco CV, mas usar o mínimo possível",lact:"Meia-vida longa: preferir ibuprofeno"}};
+const IBUPROFENO={n:"Ibuprofeno 600 mg",q:"9 comprimidos",p:"Tomar 1 comprimido, via oral, até de 8/8h, se dor, com alimento, por no máximo 3 dias.",fora:AINE_FORA,av:{dip:AINE_DIP,cv:"Evitar se possível. Corta o efeito do AAS"}};
+const SUMA={n:"Sumatriptano 50 mg",q:"4 comprimidos",p:"Tomar 1 comprimido, via oral, no início da dor. Se melhorar e a dor voltar, repetir após 2h. Máximo 4 por dia.",fora:{cv:"Contraindicado: coronariopatia, AVC/AIT, HAS não controlada"},av:{gest:"Só se paracetamol + metoclopramida falharem",lact:"Bula: esperar 12h para amamentar"}};
+const FENAZO={n:"Fenazopiridina 200 mg",q:"6 comprimidos",p:"Tomar 1 comprimido, via oral, de 8/8h, se ardência, por no máximo 2 dias.",fora:{renal:"Contraindicada",lact:"Poucos dados: evitar"},av:{gest:"Só se ardência intensa"}};
+const CETO_CASA={n:"Cetoprofeno 100 mg",q:"10 comprimidos",p:"Tomar 1 comprimido, via oral, de 12/12h, após refeição, por até 5 dias.",fora:AINE_FORA,av:{lact:"Preferir ibuprofeno",dip:AINE_DIP,cv:"Evitar se possível"}};
+const TANSU={n:"Tansulosina 0,4 mg",q:"30 cápsulas",p:"Tomar 1 cápsula, via oral, 1 vez ao dia, após a refeição, até eliminar o cálculo ou por no máximo 4 semanas.",fora:{gest:"Evitar",lact:"Evitar"},av:{renal:"Cautela se ClCr abaixo de 10"}};
+
+const DIP1G={n:"Dipirona 1 g",q:"10 comprimidos",p:"Tomar 1 comprimido, via oral, até de 6/6h, se dor.",fora:DIP_FORA};
+const NAPRO_ALINE={n:"Naproxeno sódico 550 mg",q:"5 comprimidos",p:"Tomar 1 comprimido, via oral, 1 vez ao dia, com alimento, por 5 dias.",fora:AINE_FORA,av:NAPROXENO.av};
+const CETORO_FORA={gest:AINE_FORA.gest,renal:"Evitar: nefrotóxico",aine:"Contraindicado",lact:"Bula: não amamentar",cv:"Evitar: risco cardiovascular e de sangramento"};
+const CETORO_SL={n:"Cetorolaco trometamol 10 mg sublingual",q:"15 comprimidos",p:"Dissolver 1 comprimido embaixo da língua, de 8/8h, por no máximo 5 dias. Não usar com outro anti-inflamatório.",fora:CETORO_FORA,av:{dip:AINE_DIP}};
+const CETORO_EV={n:"Cetorolaco 30 mg EV",q:"1 ampola",p:"EV lento, dose única. Acima de 65 anos ou abaixo de 50 kg: 15 mg.",fora:CETORO_FORA,av:{dip:AINE_DIP}};
+const CETO_EV={n:"Cetoprofeno 100 mg EV",q:"1 frasco",p:"Diluir em 100 mL de SF 0,9%, correr em 20 min.",fora:AINE_FORA,av:{lact:"Preferir ibuprofeno VO",dip:AINE_DIP,cv:"Evitar se possível"}};
+const DIP_EV={n:"Dipirona 1 g EV",q:"2 mL",p:"Diluir em 8 mL de água destilada, EV lento.",fora:DIP_FORA};
+const IBU_LACT={...IBUPROFENO,so:["lact"]};
+const CICLO={n:"Ciclobenzaprina 10 mg",q:"5 comprimidos",p:"Tomar 1 comprimido, via oral, à noite, por 5 noites. Dá sono: não dirigir nem beber álcool.",fora:{cv:"Contraindicada em arritmia, IC e pós-IAM",lact:"Poucos dados: evitar"},av:{gest:"Só se realmente necessário"}};
+const TRIP_CV="Contraindicado: coronariopatia, AVC/AIT, HAS não controlada";
+
+// COMO AGE: chave = primeira palavra do nome do remédio
+const AINE_MEC="Inibe a COX-1 e a COX-2 e reduz as prostaglandinas, que sensibilizam o nociceptor.";
+const MEC={
+ "Dipirona":"Pró-droga. Os metabólitos (4-MAA e 4-AA) reduzem prostaglandinas no SNC. Na periferia, abrem canais de K⁺ no nociceptor (via NO-GMPc). Mecanismo ainda não totalmente esclarecido.",
+ "Paracetamol":"Ação central: reduz prostaglandinas no SNC e reforça vias inibitórias da dor. Quase sem efeito anti-inflamatório.",
+ "Naproxeno":AINE_MEC+" Na enxaqueca, freia a inflamação neurogênica. Meia-vida de 12 a 17h: cobre melhor a recorrência.",
+ "Ibuprofeno":AINE_MEC+" Meia-vida curta (cerca de 2h): alívio rápido, cobertura menor.",
+ "Cetoprofeno":AINE_MEC+" Na cólica renal, também reduz o fluxo renal e a pressão dentro do ureter: trata a causa da dor.",
+ "Diclofenaco":AINE_MEC+" Inibe mais a COX-2, daí o maior risco cardiovascular.",
+ "Metoclopramida":"Bloqueia D2 na zona do gatilho (antiemético) e acelera o esvaziamento gástrico. O bloqueio D2 central também alivia a enxaqueca, e explica a acatisia.",
+ "Sumatriptano":"Agonista 5-HT1B/1D. Contrai os vasos meníngeos (1B) e bloqueia a liberação de CGRP pelo trigêmeo (1D). O 1B também contrai a coronária: daí a contraindicação.",
+ "Fosfomicina":"Inibe a MurA, primeiro passo da síntese da parede bacteriana. Concentra na urina por dias: por isso basta 1 dose.",
+ "Nitrofurantoína":"A bactéria a reduz a intermediários reativos que lesam DNA, ribossomos e proteínas. Só atinge nível útil na urina: não trata pielonefrite.",
+ "Cefuroxima":"Betalactâmico: liga-se às PBPs e bloqueia a síntese da parede bacteriana.",
+ "Amoxicilina-clavulanato":"A amoxicilina bloqueia a síntese da parede (PBPs). O clavulanato inibe a betalactamase que a destruiria.",
+ "Fenazopiridina":"Anestésico local da mucosa urinária. Alivia a ardência, não trata a infecção.",
+ "Tansulosina":"Bloqueia alfa-1A/1D e relaxa o músculo liso do ureter distal, facilitando a passagem do cálculo.",
+ "Dexametasona":"Corticoide: reduz a inflamação neurogênica. Não corta a dor na hora, reduz a recorrência.",
+ "Clorpromazina":"Bloqueia D2 (antiemético e antienxaqueca) e alfa-1, daí a hipotensão.",
+ "Cetorolaco":AINE_MEC+" Analgesia comparável à de opioide, com pouco efeito anti-inflamatório. Na cólica, também reduz a pressão no ureter. Maior risco GI e renal: máximo de 5 dias, somando EV e sublingual.",
+ "Ciclobenzaprina":"Relaxante de ação central, parente dos tricíclicos: reduz o tônus motor no tronco encefálico. O efeito anticolinérgico e anti-histamínico explica o sono e a boca seca.",
+ "Tenoxicam":AINE_MEC+" Meia-vida de cerca de 70h: 1 dose ao dia, mas o efeito adverso também demora a sair.",
+ "Rizatriptana":"Agonista 5-HT1B/1D, como o sumatriptano, com início mais rápido por via oral.",
+ "Doxazosina":"Bloqueia alfa-1 e relaxa o músculo liso do ureter. Menos seletiva que a tansulosina: baixa mais a pressão.",
+ "Paracetamol + codeína":"A codeína vira morfina no fígado (CYP2D6) e age no receptor mu. O paracetamol soma analgesia central.",
+ "Bloqueio do occipital maior":"O anestésico bloqueia canais de Na⁺ no nervo e reduz a entrada no complexo trigeminocervical, onde convergem C2 e o trigêmeo.",
+ "Tramadol":"Agonista mu fraco que também inibe a recaptação de serotonina e noradrenalina. Cuidado com ISRS e epilepsia.",
+ "Morfina":"Agonista mu: reduz a transmissão da dor na medula e ativa as vias inibitórias descendentes. O metabólito M6G acumula na doença renal."
+};
+
+const FICHAS=[
+{id:"enxaqueca",t:"Enxaqueca",cid:"G43.9",area:"Neuro",busca:"migranea cefaleia dor de cabeca fotofobia aura",
+ atestado:"1 dia",retorno:"UBS, para avaliar profilaxia",
+ hda:"Cefaleia pulsátil, unilateral, há 1 dia, com fotofobia, fonofobia e náusea, melhora em ambiente escuro. Nega febre, déficit focal, início súbito ou pior cefaleia da vida.",
+ antes:["Início súbito ou pior dor da vida","Febre, rigidez de nuca, déficit focal, convulsão ou papiledema","Primeira cefaleia após os 50 anos ou mudança de padrão","Câncer, HIV ou imunossupressão","Gestante ou puérpera: medir PA (pré-eclâmpsia)"],
+ ctx:["gest","lact","renal","aine","dip","cv"],outros:["Dexametasona","Clorpromazina","Cetorolaco","Bloqueio do occipital maior"],
+ receitas:[
+  {nome:"Naproxeno",minha:true,quando:"Boa para crise longa ou que costuma voltar.",itens:[NAPRO_ALINE,DIP_CASA,PARA_CASA,METO_CASA]},
+  {nome:"Suma + naproxeno",minha:true,chave:true,quando:"Falha de um deles sozinho, ou dor que volta em 24h.",itens:[{n:"Sumatriptano + naproxeno 50/500 mg",q:"2 comprimidos",p:"Tomar 1 comprimido, via oral, no início da dor. Se precisar, repetir após 2h. Máximo 2 em 24h.",fora:{...AINE_FORA,cv:TRIP_CV,lact:"Bula: não usar"},av:{dip:AINE_DIP}},PARA_CASA,METO_CASA]},
+  {nome:"Rizatriptana",minha:true,chave:true,quando:"Crise moderada a forte, inclusive em quem não pode AINE.",itens:[{n:"Rizatriptana 10 mg",q:"2 comprimidos",p:"Tomar 1 comprimido, via oral, no início da dor. Se a dor voltar, repetir após 2h. Máximo 3 em 24h.",fora:{cv:TRIP_CV},av:{gest:"Só se paracetamol + metoclopramida falharem",lact:"Esperar 24h para amamentar"}},PARA_CASA,METO_CASA]},
+  {nome:"Sumatriptano",chave:true,quando:"Crise moderada a forte. Triptano com mais dados na gestação.",itens:[SUMA,PARA_CASA,METO_CASA]},
+  {nome:"Ibuprofeno",quando:"AINE preferido na amamentação.",itens:[IBUPROFENO,DIP_CASA,PARA_CASA,METO_CASA]}],
+ orient:["Tomar o remédio no começo da dor.","Repousar em ambiente escuro e silencioso.","Não usar remédio para dor em mais de 2 dias por semana: o excesso piora a dor."],
+ volta:["Dor súbita e muito forte","Febre ou pescoço rígido","Fraqueza, confusão, desmaio, convulsão ou alteração da visão ou da fala","Dor por mais de 72 horas"],
+ opc:["<b>Triptano:</b> não usar em enxaqueca hemiplégica, nem nas 24h após ergotamina ou outro triptano.","<b>Rizatriptana:</b> não usar com propranolol (no Brasil só há 10 mg).","<b>Triptano + ISRS:</b> risco baixo de síndrome serotoninérgica. Orientar sinais.","<b>Limite por mês:</b> triptano menos de 10 dias, analgésico simples ou AINE menos de 15 dias."],
+ ps:[
+  {n:"Dipirona 1 g EV",q:"2 mL",p:"Diluir em 8 mL de água destilada, EV lento.",fora:DIP_FORA},
+  {n:"Metoclopramida 10 mg EV",q:"1 ampola",p:"Diluir em 100 mL de SF 0,9%, correr em 15 min (reduz acatisia).",av:METO_AV,troca:{renal:{n:"Metoclopramida 5 mg EV",q:"1 mL"}}},
+  {n:"Cetoprofeno 100 mg EV",q:"1 frasco",p:"Diluir em 100 mL de SF 0,9%, correr em 20 min.",fora:AINE_FORA,av:{dip:AINE_DIP,lact:"Preferir ibuprofeno VO",cv:"Evitar se possível"}},
+  PARA_PS],
+ psx:["<b>Dor há mais de 72h:</b> somar dexametasona 10 mg EV lento.","<b>No lugar do cetoprofeno:</b> cetorolaco 30 mg EV. Nunca os dois.","<b>Sem melhora em 1h:</b> sumatriptano 6 mg SC (não usar em doença cardiovascular).","<b>Refratária:</b> clorpromazina 0,1 a 0,25 mg/kg IM, até 3 doses. Vigiar hipotensão e extrapiramidal, ainda mais após metoclopramida.","<b>Bloqueio do occipital maior:</b> nível A na AHS 2025, se houver quem faça.","<b>Não fazer opioide.</b>"],
+ seg:["<b>Gestante:</b> paracetamol + metoclopramida.","<b>Idoso:</b> cefaleia nova é secundária até prova em contrário. Cuidado com AINE e com extrapiramidal da metoclopramida."],
+ enc:["Qualquer sinal de alarme: neuroimagem e avaliação","Sem melhora após o tratamento completo na unidade","Vômitos que impedem a via oral"],
+ fontes:[["AHS 2025, enxaqueca na emergência","https://doi.org/10.1111/head.70016"],["Sumatriptano + naproxeno, revisão 2024","https://doi.org/10.1111/ene.16434"],["ABN/SBCe 2018, cefaleias na urgência","https://ihs-headache.org/wp-content/uploads/2020/06/3642_sbce-guidelines-emergency.pdf"]]},
+
+{id:"cistite",t:"Cistite não complicada",cid:"N30.0",area:"Uro",busca:"itu infeccao urinaria urina ardencia disuria polaciuria",
+ atestado:"1 dia, se necessário",retorno:"Sem melhora em 48h",
+ hda:"Disúria, polaciúria e urgência miccional há 2 dias. Nega febre, dor lombar, vômitos ou corrimento vaginal. Giordano negativo.",
+ antes:["Febre, vômitos, dor lombar ou Giordano positivo: pensar em pielonefrite","Corrimento ou prurido: pensar em vaginite ou IST","Homem, gestante, sonda ou rim alterado: não é cistite simples"],
+ ctx:["gest","lact","renal","pen"],outros:[],
+ receitas:[
+  {nome:"Fosfomicina",minha:true,chave:true,quando:"1ª linha. Dose única, melhor adesão.",itens:[{n:"Fosfomicina trometamol 3 g",q:"1 envelope",p:"Dissolver em meio copo de água e tomar em dose única, à noite, de estômago vazio, após urinar.",av:{renal:"Não usar se ClCr abaixo de 10"}},FENAZO]},
+  {nome:"Nitrofurantoína",chave:true,quando:"1ª linha.",itens:[{n:"Nitrofurantoína 100 mg",q:"20 cápsulas",p:"Tomar 1 cápsula, via oral, de 6/6h, por 5 dias, com alimento.",fora:{renal:"Bula: contraindicada se ClCr abaixo de 60"},av:{gest:"Não usar após 37 semanas",lact:"Não usar se bebê com menos de 1 mês ou deficiência de G6PD"}},FENAZO]},
+  {nome:"Cefuroxima",chave:true,quando:"2ª linha.",itens:[{n:"Cefuroxima 250 mg",q:"14 comprimidos",p:"Tomar 1 comprimido, via oral, de 12/12h, por 7 dias, após refeição.",av:{pen:"Evitar se a reação foi grave (anafilaxia)",renal:"Ajustar se ClCr abaixo de 30"}},FENAZO]},
+  {nome:"Amoxi-clavulanato",chave:true,quando:"2ª linha.",itens:[{n:"Amoxicilina-clavulanato 875/125 mg",q:"14 comprimidos",p:"Tomar 1 comprimido, via oral, de 12/12h, por 7 dias, no início da refeição.",fora:{pen:"Alergia"},av:{renal:"Não usar esta apresentação se ClCr abaixo de 30"}},FENAZO]}],
+ orient:["Tomar o antibiótico até o fim, mesmo se melhorar.","A fenazopiridina deixa a urina laranja: é esperado.","Beber água e não segurar a urina."],
+ volta:["Febre ou calafrios","Dor nas costas","Vômitos","Sem melhora em 48 horas"],
+ opc:["<b>Sulfametoxazol-trimetoprima:</b> resistência alta no Brasil. Só com cultura sensível.","<b>Quinolona:</b> não usar em cistite, salvo sem outra opção."],
+ ps:[],psx:["Em geral, não precisa de medicação na unidade.","<b>Urocultura:</b> dispensável no quadro típico. Colher se gestante, dúvida, suspeita de pielonefrite, recorrência ou falha em 48h."],
+ seg:["<b>Gestante:</b> colher urocultura antes e repetir 1 a 2 semanas após o fim. Fosfomicina ou nitrofurantoína (até 37 semanas).","<b>Deficiência de G6PD:</b> não usar nitrofurantoína.","<b>Idoso:</b> conferir a função renal antes da nitrofurantoína."],
+ enc:["Pielonefrite com vômitos, sepse ou obstrução","Gestante com pielonefrite: internar"],
+ fontes:[["SBI, FEBRASGO, SBU e SBPC 2020","https://pmc.ncbi.nlm.nih.gov/articles/PMC9392033"],["Bula da Macrodantina","https://www.bulas.med.br/bula/macrodantina-profissional"]]},
+
+{id:"colica",t:"Cólica renal",cid:"N23",area:"Uro",busca:"calculo pedra no rim nefretica litiase ureter dor lombar hematuria",
+ atestado:"1 a 2 dias",retorno:"Urologista em 2 a 4 semanas",
+ hda:"Dor lombar em cólica, súbita, de forte intensidade, irradiando para região inguinal, com náuseas e agitação, sem posição de conforto. Nega febre, calafrios ou anúria.",
+ antes:["Febre + obstrução: emergência urológica","Rim único, transplante, anúria ou piora da função renal","Primeira cólica após os 50 a 60 anos: lembrar de aneurisma de aorta","Mulher em idade fértil: beta-hCG"],
+ ctx:["gest","lact","renal","aine","dip","cv"],outros:["Tramadol","Paracetamol + codeína","Morfina"],
+ receitas:[
+  {nome:"Cetorolaco",minha:true,quando:"Cálculo de até 5 mm.",itens:[CETORO_SL,IBU_LACT,DIP1G,PARA_CASA]},
+  {nome:"Com doxazosina",minha:true,quando:"Expectante, cálculo distal maior que 5 mm.",itens:[{n:"Doxazosina 2 mg",q:"14 comprimidos",p:"Tomar 1 comprimido, via oral, à noite, por 14 dias. Levantar devagar.",fora:{gest:"Evitar",lact:"Evitar"},av:{cv:"Risco de hipotensão"}},{n:"Cetoprofeno 150 mg (liberação prolongada)",q:"5 comprimidos",p:"Tomar 1 comprimido, via oral, 1 vez ao dia, durante a refeição, por 5 dias.",fora:AINE_FORA,av:{lact:"Preferir ibuprofeno",dip:AINE_DIP,cv:"Evitar se possível"}},DIP1G,PARA_CASA]},
+  {nome:"Com tansulosina",quando:"Cálculo distal maior que 5 mm.",itens:[TANSU,CETORO_SL,IBU_LACT,DIP1G,PARA_CASA]},
+  {nome:"Cetoprofeno",quando:"Cálculo de até 5 mm.",itens:[CETO_CASA,DIP_CASA,PARA_CASA]},
+  {nome:"Diclofenaco",quando:"Cálculo de até 5 mm, sem risco cardiovascular.",itens:[{n:"Diclofenaco sódico 50 mg",q:"15 comprimidos",p:"Tomar 1 comprimido, via oral, de 8/8h, após refeição, por até 5 dias.",fora:{...AINE_FORA,cv:"Pior perfil CV entre os AINEs clássicos"},av:{lact:"Preferir ibuprofeno",dip:AINE_DIP}},DIP_CASA,PARA_CASA]}],
+ orient:["Beber água normalmente, sem exagero durante a dor.","Coar a urina e guardar o cálculo, se sair.","Se usar tansulosina ou doxazosina: levantar devagar, pode dar tontura."],
+ volta:["Febre ou calafrios","Parar de urinar","Dor que não melhora com os remédios","Vômitos que não param"],
+ opc:["<b>Resgate, se dor forte (escolher 1):</b> tramadol 50 mg de 8/8h ou paracetamol + codeína 500/30 mg de 6/6h. Receita de controle especial. Evitar na amamentação.","<b>Escopolamina + dipirona:</b> já contém dipirona. Não somar com a dipirona 1 g.","<b>Alfabloqueador</b> para cálculo é uso off-label. Usar só um deles."],
+ ps:[CETORO_EV,{...CETO_EV,so:["lact"]},DIP_EV,
+  {n:"Metoclopramida 10 mg EV",q:"1 ampola",p:"Se náusea. Diluir em 100 mL de SF 0,9%, correr em 15 min.",av:METO_AV,troca:{renal:{n:"Metoclopramida 5 mg EV",q:"1 mL"}}},
+  PARA_PS],
+ psx:["<b>Fez cetorolaco EV?</b> O sublingual em casa conta nos mesmos 5 dias.","<b>Sem cetorolaco:</b> cetoprofeno 100 mg EV em 100 mL de SF 0,9%. Nunca os dois.","<b>Resgate:</b> tramadol 100 mg EV em 100 mL de SF 0,9%, lento; ou morfina 2 a 5 mg EV, titulando.","<b>Soro:</b> só se desidratado.","<b>Exames:</b> urina 1, urocultura, creatinina e TC sem contraste. Na gestante, ultrassom."],
+ seg:["<b>Gestante:</b> ultrassom e avaliação da obstetrícia.","<b>Doença renal:</b> sem AINE. Morfina e tramadol acumulam: reduzir dose e espaçar.","<b>Acima de 65 anos ou abaixo de 50 kg:</b> cetorolaco no máximo 40 mg/dia (sublingual). Alfabloqueador pode causar queda.","<b>Desidratado:</b> hidratar antes do cetorolaco."],
+ enc:["Febre ou sepse com obstrução: antibiótico e desobstrução de urgência","Dor ou vômitos refratários","Anúria, rim único ou transplantado, piora da função renal"],
+ fontes:[["EAU 2025, urolitíase","https://d56bochluxqnz.cloudfront.net/documents/EAU-Pocket-on-Urolithiasis-2025.pdf"],["Bula do Toragesic","https://www.drogaraia.com.br/bulas/toragesic"],["HC-UFMG 2024, cólica nefrética","https://www.gov.br/hubrasil/pt-br/hospitais-universitarios/regiao-sudeste/hc-ufmg/saude/protocolos-assistenciais-hc-ufmg-ebserh/PR_365_Colica_nefretica_V01.pdf"]]},
+
+{id:"tensional",t:"Cefaleia tensional",cid:"G44.2",area:"Neuro",busca:"dor de cabeca aperto tensao cervical",
+ atestado:"Em geral, não precisa",retorno:"UBS, se dor em mais de 2 dias por semana",
+ hda:"Cefaleia bilateral, em aperto, leve a moderada, há 1 dia, sem piora com esforço. Nega náusea, vômitos, febre, déficit focal, início súbito ou pior cefaleia da vida.",
+ antes:["Início súbito ou pior dor da vida","Febre, rigidez de nuca, déficit focal, convulsão ou papiledema","Primeira cefaleia após os 50 anos ou mudança de padrão","Câncer, HIV ou imunossupressão","Pulsátil, com náusea ou fotofobia: pensar em enxaqueca"],
+ ctx:["gest","lact","renal","aine","dip","cv"],outros:["Ciclobenzaprina"],
+ receitas:[
+  {nome:"Naproxeno",minha:true,quando:"Só o AINE, como na diretriz.",itens:[NAPRO_ALINE,PARA_CASA]},
+  {nome:"Naproxeno + relaxante",minha:true,chave:true,quando:"Se houver contratura cervical associada.",itens:[NAPRO_ALINE,CICLO,PARA_CASA]},
+  {nome:"Dipirona",minha:true,quando:"Dor fraca ou quem não pode AINE.",itens:[{...DIP1G,p:"Tomar 1 comprimido, via oral, até de 8/8h, se dor."},PARA_CASA]}],
+ orient:["Cuidar do sono, da postura e das pausas de tela.","Não usar remédio para dor em mais de 2 dias por semana: o excesso piora a dor."],
+ volta:["Dor súbita e muito forte","Febre ou pescoço rígido","Fraqueza, confusão, desmaio, convulsão ou alteração da visão ou da fala"],
+ opc:["<b>Relaxante muscular:</b> a EFNS não recomenda para a dor da cefaleia tensional.","<b>Triptano e opioide:</b> não usar.","<b>Dor frequente:</b> encaminhar para profilaxia com amitriptilina."],
+ ps:[DIP_EV,CETORO_EV,{...CETO_EV,so:["lact"]},PARA_PS],
+ psx:["<b>Sem cetorolaco:</b> cetoprofeno 100 mg EV em 100 mL de SF 0,9%. Nunca os dois."],
+ seg:["<b>Gestante:</b> paracetamol. Medir PA.","<b>Idoso:</b> cefaleia nova é secundária até prova em contrário. Evitar ciclobenzaprina."],
+ enc:["Qualquer sinal de alarme: neuroimagem e avaliação"],
+ fontes:[["EFNS 2010, cefaleia tensional","https://doi.org/10.1111/j.1468-1331.2010.03070.x"],["Einstein, pathway de cefaleia","https://medicalsuite.einstein.br/pratica-medica/Pathways/Cefaleia%20v.4.pdf"]]},
+
+{id:"lombalgia",t:"Lombalgia mecânica",cid:"M54.5",area:"Orto",busca:"dor nas costas coluna lombar ciatica contratura muscular travou",
+ atestado:"1 a 3 dias",retorno:"UBS ou ortopedia, se dor por mais de 4 semanas",
+ hda:"Dor lombar há 3 dias após esforço físico, piora ao movimento, melhora com repouso, sem irradiação. Nega febre, trauma, perda de força, anestesia em sela ou alteração esfincteriana.",
+ antes:["Retenção urinária, incontinência ou anestesia em sela: cauda equina","Perda de força progressiva","Febre, imunossupressão ou droga injetável: infecção","Câncer prévio ou perda de peso","Trauma, osteoporose ou uso de corticoide: fratura","Acima de 60 anos com dor súbita: lembrar de aneurisma de aorta"],
+ ctx:["gest","lact","renal","aine","dip","cv"],outros:["Tramadol","Paracetamol + codeína"],
+ receitas:[
+  {nome:"Cetorolaco",minha:true,quando:"Dor forte, curto prazo.",itens:[CETORO_SL,IBU_LACT,CICLO,{...DIP1G},PARA_CASA]},
+  {nome:"Tenoxicam",minha:true,quando:"Dor moderada, 1 tomada ao dia.",itens:[{n:"Tenoxicam 20 mg",q:"5 comprimidos",p:"Tomar 1 comprimido, via oral, 1 vez ao dia, após refeição, por 5 dias.",fora:{...AINE_FORA,lact:"Poucos dados: evitar"},av:{dip:AINE_DIP,cv:"Evitar se possível"}},IBU_LACT,CICLO,{...DIP1G},PARA_CASA]},
+  {nome:"Naproxeno",quando:"Se risco cardiovascular e AINE inevitável.",itens:[NAPRO_ALINE,CICLO,{...DIP1G},PARA_CASA]}],
+ orient:["Manter-se ativo: repouso na cama atrasa a melhora.","Compressa morna por 20 minutos, até de 6/6h.","A maioria melhora em poucas semanas."],
+ volta:["Dificuldade para urinar ou perda de urina ou fezes","Dormência na região genital ou entre as pernas","Perda de força na perna","Febre"],
+ opc:["<b>Resgate, se dor forte (escolher 1):</b> tramadol 50 mg de 8/8h ou paracetamol + codeína 500/30 mg de 8/8h, por até 3 dias. Receita de controle especial.","<b>Corticoide IM:</b> na lombalgia sem irradiação, a ACP não encontrou benefício do corticoide sistêmico."],
+ ps:[CETORO_EV,{...CETO_EV,so:["lact"]},DIP_EV,PARA_PS],
+ psx:["<b>Fez cetorolaco EV?</b> O sublingual em casa conta nos mesmos 5 dias.","<b>Sem cetorolaco:</b> cetoprofeno 100 mg IM ou EV. Nunca os dois.","<b>Se não melhorar:</b> tramadol 100 mg + metoclopramida 10 mg em 100 mL de SF 0,9%, EV lento.","<b>Imagem:</b> só se houver sinal de alarme."],
+ seg:["<b>Gestante:</b> paracetamol e calor local.","<b>Acima de 65 anos ou abaixo de 50 kg:</b> cetorolaco no máximo 40 mg/dia (sublingual). Evitar ciclobenzaprina.","<b>Ciclobenzaprina:</b> não usar com IMAO. Cautela com ISRS, tramadol, glaucoma e retenção urinária."],
+ enc:["Cauda equina: ressonância e cirurgia de urgência","Déficit motor novo ou progressivo","Suspeita de infecção, fratura ou tumor","Dor que não controla na unidade"],
+ fontes:[["ACP 2017, lombalgia","https://doi.org/10.7326/M16-2367"],["Bula do Toragesic","https://www.drogaraia.com.br/bulas/toragesic"]]}
+];
+
+const $=s=>document.querySelector(s);
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+let ctx=new Set(),atual=null,op=0;
+const K="receitas-conferidas";
+const lerOk=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
+const gravaOk=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};
+const pill=id=>lerOk()[id]?'<span class="pill ok">Conferida</span>':'<span class="pill">A conferir</span>';
+
+function lista(){
+ const f=norm($("#q").value.trim());
+ const r=FICHAS.filter(x=>f.split(/\s+/).every(w=>norm(x.t+" "+x.cid+" "+x.area+" "+x.busca).includes(w)));
+ $("#itens").innerHTML=r.map(x=>`<button class="item" data-id="${x.id}"><span><b>${x.t}</b><small>${x.cid} · ${x.area}</small></span>${pill(x.id)}</button>`).join("")||"<p>Nenhuma ficha com esse nome ainda.</p>";
+}
+const visiveis=l=>l.filter(m=>!m.so||m.so.some(c=>ctx.has(c))).map(m=>[...ctx].reduce((a,c)=>({...a,...(m.troca&&m.troca[c])}),m));
+const motivo=m=>[...ctx].map(c=>m.fora&&m.fora[c]).filter(Boolean);
+const avisos=m=>[...ctx].map(c=>m.av&&m.av[c]).filter(Boolean);
+const validos=l=>visiveis(l).filter(m=>!motivo(m).length);
+const mec=n=>MEC[Object.keys(MEC).filter(k=>n.startsWith(k)).sort((a,b)=>b.length-a.length)[0]];
+const ul=l=>`<ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+function meds(l){
+ let i=0;
+ return `<ol>${visiveis(l).map(m=>{const f=motivo(m),a=f.length?[]:avisos(m);
+  return `<li class="med${f.length?" fora":""}"><div class="n"><b>${f.length?"":(++i)+". "}${m.n}</b><span>${m.q}</span></div><div class="p">${m.p}</div>${[...f,...a].map(x=>`<span class="al">${f.length?"Fora da receita: ":""}${x}</span>`).join("")}${!f.length&&mec(m.n)?`<details class="mec"><summary>Como age</summary><p>${mec(m.n)}</p></details>`:""}</li>`}).join("")}</ol>${validos(l).length?"":'<p class="vazio">Nenhuma opção segura aqui. Veja as outras opções.</p>'}`;
+}
+function abre(id){ctx=new Set();op=0;atual=FICHAS.find(x=>x.id===id);$("#lista").hidden=true;$("#ficha").hidden=false;desenha();scrollTo(0,0)}
+function fecha(){atual=null;$("#ficha").hidden=true;$("#lista").hidden=false;lista();scrollTo(0,0)}
+function desenha(){
+ const x=atual,r=x.receitas[op];
+ $("#ficha").innerHTML=`
+ <button class="back" data-a="fecha" style="border:0;background:none">← todas as fichas</button>
+ <h1>${x.t}</h1><p class="meta">${x.cid} · Atestado: ${x.atestado} · Retorno: ${x.retorno}</p>
+ <div class="filtros"><p>Seu paciente é:</p><div class="chips">${x.ctx.map(k=>[k,CTX[k]]).map(([k,v])=>`<button class="chip" data-ctx="${k}" aria-pressed="${ctx.has(k)}">${v}</button>`).join("")}</div></div>
+ <section class="antes"><h2>Antes de prescrever</h2><div class="c">${ul(x.antes)}</div></section>
+ <section class="rec"><h2>Receita para casa</h2><div class="c">
+  ${x.receitas.length>1?`<div class="chips">${x.receitas.map((o,i)=>`<button class="chip" data-op="${i}" aria-pressed="${i===op}">${o.minha?"★ ":""}${o.nome}</button>`).join("")}</div>`:""}
+  <p class="meta" style="margin:10px 0 0">${r.quando}</p>${meds(r.itens)}<h3>Orientações</h3>${ul(x.orient)}<h3 class="r">Voltar imediatamente se</h3>${ul(x.volta)}
+  ${r.chave&&motivo(r.itens[0]).length?'<p class="vazio">O remédio principal não serve para este paciente. Escolha outra opção acima.</p>':validos(r.itens).length?'<button class="copy" data-a="receita">Copiar esta receita</button>':""}</div></section>
+ <section class="uni"><h2>Na unidade</h2><div class="c">${x.ps.length?meds(x.ps):""}${ul(x.psx)}${x.ps.length&&validos(x.ps).length?'<button class="copy b" data-a="ps">Copiar prescrição do PS</button>':""}</div></section>
+ <section class="opc"><h2>Outras opções</h2><div class="c">${ul(x.opc)}</div></section>
+ <section class="seg"><h2>Prescrever com segurança</h2><div class="c">${ul(x.seg)}</div></section>
+ <section class="enc"><h2>Encaminhar ou internar se</h2><div class="c">${ul(x.enc)}</div></section>
+ ${x.outros.length?`<details><summary>Como agem os outros</summary><div class="c">${ul(x.outros.map(n=>`<b>${n}:</b> ${mec(n)}`))}</div></details>`:""}
+ <details><summary>Anamnese pronta</summary><div class="c">${x.hda}<button class="copy l" data-a="hda">Copiar anamnese</button></div></details>
+ <p class="fonte">Fontes: ${x.fontes.map(f=>`<a href="${f[1]}" target="_blank" rel="noopener">${f[0]}</a>`).join(" · ")}</p>
+ <button class="copy l" data-a="ok">${lerOk()[x.id]?"Conferida. Tocar para desfazer":"Marcar ficha como conferida"}</button>`;
+}
+const txt=l=>validos(l).map((m,i)=>`${i+1}. ${m.n} — ${m.q}\n   ${m.p}`).join("\n\n");
+async function copia(t){
+ let ok=false;
+ try{await navigator.clipboard.writeText(t);ok=true}catch(e){
+  const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();try{ok=document.execCommand("copy")}catch(e){}a.remove()}
+ const d=$("#toast");d.textContent=ok?"Copiado":"Não consegui copiar";d.classList.add("on");setTimeout(()=>d.classList.remove("on"),1500);
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const d=b.dataset,x=atual;
+ if(d.id)return abre(d.id);
+ if(d.ctx){ctx.has(d.ctx)?ctx.delete(d.ctx):ctx.add(d.ctx);desenha();return $(`[data-ctx=${d.ctx}]`).focus({preventScroll:true})}
+ if(d.op){op=+d.op;desenha();return $(`[data-op="${op}"]`).focus({preventScroll:true})}
+ if(d.a==="fecha")fecha();
+ if(d.a==="receita")copia(`${txt(x.receitas[op].itens)}\n\nORIENTAÇÕES\n${x.orient.map(o=>"- "+o).join("\n")}\n\nVOLTAR IMEDIATAMENTE SE\n${x.volta.map(o=>"- "+o).join("\n")}`);
+ if(d.a==="ps")copia(txt(x.ps));
+ if(d.a==="hda")copia(x.hda);
+ if(d.a==="ok"){const o=lerOk();o[x.id]?delete o[x.id]:o[x.id]=1;gravaOk(o);desenha()}
+});
+$("#q").addEventListener("input",lista);lista();
+</script>
+</body>
+</html>
